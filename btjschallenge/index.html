@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>BT JS Challenge</title>
+<style>
+:root{--bg:#f4f6f9;--card:#fff;--ink:#1f2937;--muted:#667085;--line:#e5e9f0;--blue:#2563eb;--green:#15803d;--red:#b42318;--orange:#b54708}
+*{box-sizing:border-box}body{margin:0;padding:20px;background:var(--bg);color:var(--ink);font:14px/1.65 -apple-system,BlinkMacSystemFont,"Segoe UI","Microsoft YaHei",sans-serif}
+.wrap{max-width:1120px;margin:auto}.head{display:flex;gap:16px;align-items:center;justify-content:space-between;flex-wrap:wrap;margin-bottom:16px}.brand{display:flex;gap:12px;align-items:center}.logo{width:44px;height:44px;display:grid;place-items:center;border-radius:13px;background:#e8efff;color:#1d4ed8;font-size:23px}.title{font-size:21px;font-weight:750}.sub{font-size:12px;color:var(--muted)}.card{background:var(--card);border:1px solid var(--line);border-radius:13px;padding:18px;margin:14px 0;box-shadow:0 3px 12px rgba(16,24,40,.035)}.card h3{font-size:16px;margin:0 0 12px}.grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}.stat{padding:12px;background:#f8fafc;border:1px solid var(--line);border-radius:10px}.stat strong{display:block;font-size:23px;line-height:1.3}.muted{color:var(--muted)}.badge{display:inline-flex;align-items:center;padding:3px 9px;border-radius:999px;background:#eef2f6;color:#475467;font-size:12px}.good{background:#ecfdf3;color:#027a48}.warn{background:#fffaeb;color:#b54708}.bad{background:#fef3f2;color:#b42318}.row{display:flex;gap:12px;align-items:center;flex-wrap:wrap}.field{display:flex;flex-direction:column;gap:5px;min-width:180px;flex:1}.field label{color:#475467;font-size:12px}.field input,.field select{height:36px;border:1px solid #d0d5dd;border-radius:7px;padding:0 10px;background:#fff;color:var(--ink);font:inherit}.check{display:flex;gap:8px;align-items:center;margin:8px 0}.check input{width:16px;height:16px}.btn{border:0;border-radius:8px;background:var(--blue);color:#fff;padding:9px 14px;cursor:pointer;font-weight:600}.btn.secondary{background:#eef2f6;color:#344054}.btn.danger{background:#b42318}.btn:disabled{opacity:.5;cursor:not-allowed}.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:13px}.notice{padding:10px 12px;border-radius:8px;background:#eff8ff;color:#175cd3;margin:10px 0}.notice.warn{background:#fffaeb;color:#92400e}.notice.bad{background:#fef3f2;color:#b42318}.sites{max-height:260px;overflow:auto;border:1px solid var(--line);border-radius:8px;padding:8px}.site{display:flex;gap:8px;align-items:center;padding:6px;border-bottom:1px solid #f2f4f7}.site:last-child{border-bottom:0}.site small{color:var(--muted);margin-left:auto}.code{white-space:pre-wrap;overflow:auto;max-height:330px;background:#101828;color:#d0d5dd;border-radius:8px;padding:12px;font:12px/1.5 ui-monospace,monospace}.logs{max-height:320px;overflow:auto;font:12px/1.5 ui-monospace,monospace}.log{padding:8px 0;border-bottom:1px solid #eee}.hide{display:none!important}@media(max-width:760px){body{padding:12px}.grid{grid-template-columns:repeat(2,minmax(0,1fr))}.card{padding:14px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="head">
+    <div class="brand"><div class="logo">🛡</div><div><div class="title">BT JS Challenge</div><div class="sub">海外访问 JavaScript 验证 · 搜索蜘蛛识别 · AI 爬虫管理</div></div></div>
+    <div class="row"><span id="modeBadge" class="badge warn">监控模式</span><span id="serviceBadge" class="badge">服务检测中</span></div>
+  </div>
+
+  <div class="notice warn" id="globalNotice">安全默认：仅监控、不拦截；安装时不会修改网站配置或 reload Nginx。地区数据库未导入前不能启用海外挑战。</div>
+
+  <section class="card">
+    <h3>运行状态</h3>
+    <div class="grid">
+      <div class="stat"><strong id="siteCount">-</strong><span class="muted">Nginx 站点</span></div>
+      <div class="stat"><strong id="deployedCount">-</strong><span class="muted">已部署集成</span></div>
+      <div class="stat"><strong id="geoStatus">-</strong><span class="muted">地区网段库</span></div>
+      <div class="stat"><strong id="moduleStatus">-</strong><span class="muted">auth_request 模块</span></div>
+    </div>
+    <div class="actions"><button class="btn secondary" onclick="loadAll()">刷新状态</button><button class="btn secondary" onclick="serviceAction('restart')">重启本地验证服务</button><button class="btn secondary" onclick="serviceAction('status')">检查服务</button></div>
+  </section>
+
+  <section class="card">
+    <h3>基础防护策略</h3>
+    <div class="row">
+      <div class="field"><label>运行模式</label><select id="mode"><option value="monitor">监控模式（只记录、不拦截）</option><option value="challenge">海外 JS 挑战</option></select></div>
+      <div class="field"><label>通行 Cookie 有效期（小时）</label><input id="cookieTtl" type="number" min="1" max="168" value="12"></div>
+      <div class="field"><label>JS 计算挑战难度（12–22）</label><input id="difficulty" type="number" min="12" max="22" value="17"></div>
+    </div>
+    <label class="check"><input id="challengeNonCn" type="checkbox" checked><span>对中国大陆以外地区启用挑战（需先导入国家网段数据库）</span></label>
+    <div class="field"><label>直接放行国家代码（逗号分隔）</label><input id="excludedCountries" value="CN" placeholder="CN,HK,MO,TW"></div>
+    <div class="row" style="margin-top:12px">
+      <div class="field"><label>未知地区 IP 策略</label><select id="unknownPolicy"><option value="monitor">只记录并放行</option><option value="challenge">挑战</option><option value="block">直接拒绝</option></select></div>
+      <div class="field"><label>AI 爬虫策略</label><select id="aiPolicy"><option value="challenge">JS 挑战</option><option value="monitor">记录并放行</option><option value="allow">放行</option><option value="block">拒绝</option></select></div>
+      <div class="field"><label>社交平台预览蜘蛛</label><select id="socialPolicy"><option value="monitor">按地区策略（海外可能触发 JS）</option><option value="challenge">JS 挑战（可能影响分享卡片）</option><option value="allow">放行</option><option value="block">拒绝</option></select></div>
+    </div>
+    <div class="notice">验证仅针对顶层 HTML 导航。静态图片、CSS、JS 等资源不返回挑战 HTML；首次直接 POST/API 且无凭证时返回 403，不会擅自重放请求。</div>
+    <div class="actions"><button class="btn" onclick="saveConfig()">保存策略</button><button id="protectionBtn" class="btn danger" onclick="toggleProtection()">启用海外 JS 验证</button></div>
+  </section>
+
+  <section class="card">
+    <h3>国家网段数据库</h3>
+    <p class="muted">插件不捆绑受许可限制的 GeoIP 数据。请自行下载并获许可使用 GeoLite2 Country CSV，将 Blocks IPv4、Blocks IPv6、Locations-en CSV 放入服务器 <code>/www/server/btjschallenge/data/</code> 目录。</p>
+    <div class="row">
+      <div class="field"><label>Blocks IPv4 CSV 文件名</label><input id="blocks4" placeholder="GeoLite2-Country-Blocks-IPv4.csv"></div>
+      <div class="field"><label>Blocks IPv6 CSV 文件名</label><input id="blocks6" placeholder="GeoLite2-Country-Blocks-IPv6.csv"></div>
+      <div class="field"><label>Locations CSV 文件名</label><input id="locations" placeholder="GeoLite2-Country-Locations-en.csv"></div>
+    </div>
+    <div class="actions"><button class="btn secondary" onclick="importGeo()">导入并编译国家网段库</button></div>
+    <p class="sub">GeoLite2 来源与授权说明：<a href="https://www.maxmind.com/en/geolite2/signup" target="_blank" rel="noopener">MaxMind GeoLite2</a>。使用前请自行确认授权条款。</p>
+    <div class="row" style="margin-top:10px"><div class="field"><label>测试 IP 归属地</label><input id="testIp" placeholder="例如 8.8.8.8"></div><button class="btn secondary" style="align-self:end" onclick="checkIp()">查询</button><span id="testResult" class="muted"></span></div>
+  </section>
+
+  <section class="card">
+    <h3>网站部署（手动启用）</h3>
+    <p class="muted">只支持 Nginx。插件会备份被修改的 vhost 文件并执行 nginx -t；默认不 reload。必须确认 nginx -T 已加载集成后才能启用挑战。先在测试站点验证，再部署到生产站点。</p>
+    <div class="actions"><button class="btn secondary" onclick="loadSites()">刷新站点</button><button class="btn secondary" onclick="selectAll(true)">全选</button><button class="btn secondary" onclick="selectAll(false)">全不选</button></div>
+    <div class="sites" id="sites"><span class="muted">正在读取站点列表……</span></div>
+    <label class="check"><input type="checkbox" id="reloadAfter"><span>部署通过 nginx -t 后立即 reload（谨慎勾选）</span></label>
+    <div class="actions"><button class="btn" onclick="applySites()">部署到所选站点</button><button class="btn danger" onclick="removeSites()">移除所选站点集成</button><button class="btn secondary" onclick="reloadNginx()">单独测试并 reload Nginx</button><button class="btn secondary" onclick="previewNginx()">预览 Nginx 配置</button></div>
+    <pre id="preview" class="code hide"></pre>
+  </section>
+
+  <section class="card">
+    <h3>蜘蛛与访问日志</h3>
+    <p class="muted">Googlebot、Bingbot、Applebot 只有 UA 命中且通过 PTR 反查、正向 DNS 回查后才免挑战。AI 爬虫按上方策略处理；社交预览默认只记录并放行，以免分享卡片失效。</p>
+    <div class="actions"><button class="btn secondary" onclick="loadLogs()">刷新最近日志</button></div>
+    <div id="logs" class="logs muted">暂无日志</div>
+  </section>
+  <div id="message" class="notice hide"></div>
+  <p class="sub">BT JS Challenge 0.1.0-beta1 · 本地验证服务仅监听 127.0.0.1 · 不修改宝塔面板核心文件</p>
+</div>
+<script>
+const apiBase='/plugin?action=a&name=btjschallenge&s=';
+function api(method,data={}){
+  return new Promise((resolve,reject)=>{
+    if(!window.jQuery){reject(new Error('宝塔面板 jQuery 未加载'));return;}
+    $.post(apiBase+encodeURIComponent(method),data,function(r){
+      if(typeof r==='string'){try{r=JSON.parse(r);}catch(e){reject(new Error('面板返回数据无法解析'));return;}}
+      resolve(r);
+    }).fail(function(xhr){reject(new Error('面板 API 请求失败：HTTP '+(xhr.status||'unknown')));});
+  });
+}
+function msg(text,bad=false){const n=document.getElementById('message');n.textContent=text;n.classList.remove('hide','bad','warn');n.classList.add(bad?'bad':'warn');window.scrollTo({top:0,behavior:'smooth'});}
+function dataOf(r){if(r&&r.status===false)throw new Error(r.msg||'操作失败');return r.data;}
+async function loadAll(){try{const s=dataOf(await api('GetStatus'));document.getElementById('siteCount').textContent=s.sites_total;document.getElementById('deployedCount').textContent=s.sites_deployed.length;document.getElementById('geoStatus').textContent=s.geo_db_ready?'已加载':'未加载';document.getElementById('moduleStatus').textContent=s.auth_request_module?'可用':'缺少';document.getElementById('modeBadge').textContent=s.enabled?'海外挑战已启用':'监控/未启用';document.getElementById('modeBadge').className='badge '+(s.enabled?'good':'warn');document.getElementById('protectionBtn').textContent=s.enabled?'关闭海外 JS 验证':'启用海外 JS 验证';document.getElementById('protectionBtn').className='btn '+(s.enabled?'danger':'');document.getElementById('protectionBtn').disabled=!s.enabled&&(s.mode!=='challenge'||!s.challenge_non_cn||!s.geo_db_ready||!s.auth_request_module||!s.nginx_in_memory);document.getElementById('serviceBadge').textContent=s.service_running?'验证服务运行中':'验证服务未运行';document.getElementById('serviceBadge').className='badge '+(s.service_running?'good':'bad');if(!s.geo_db_ready)document.getElementById('globalNotice').textContent='未加载国家网段数据库：只能监控，保存挑战模式会被拒绝。';else if(!s.auth_request_module)document.getElementById('globalNotice').textContent='当前 Nginx 未检测到 http_auth_request_module，不能部署站点挑战。';else document.getElementById('globalNotice').textContent='安装与默认配置不会自动修改站点 vhost 或 reload Nginx。';await loadConfig();await loadSites();}catch(e){msg(e.message,true);}}
+async function loadConfig(){const c=dataOf(await api('GetConfig'));document.getElementById('mode').value=c.mode||'monitor';document.getElementById('cookieTtl').value=c.cookie_ttl_seconds/3600;document.getElementById('difficulty').value=c.pow_difficulty||17;document.getElementById('challengeNonCn').checked=!!c.challenge_non_cn;document.getElementById('excludedCountries').value=(c.excluded_countries||['CN']).join(',');document.getElementById('unknownPolicy').value=c.unknown_country_policy||'monitor';document.getElementById('aiPolicy').value=c.ai_bot_policy||'challenge';document.getElementById('socialPolicy').value=c.social_bot_policy||'monitor';}
+async function toggleProtection(){const enabled=document.getElementById('protectionBtn').textContent.indexOf('启用')===0;if(enabled&&!confirm('启用后，已部署且已加载配置的站点将对海外 HTML 页面执行 JS 挑战。确认继续？'))return;if(!enabled&&!confirm('确认立即关闭 JS 挑战并放行？'))return;try{const r=await api('SetProtection',{enabled:enabled?'1':'0'});dataOf(r);msg(r.msg||'保护状态已更新');await loadAll();}catch(e){msg(e.message,true);}}
+async function saveConfig(){try{const r=await api('SaveConfig',{mode:document.getElementById('mode').value,cookie_ttl_hours:document.getElementById('cookieTtl').value,pow_difficulty:document.getElementById('difficulty').value,challenge_non_cn:document.getElementById('challengeNonCn').checked?'1':'0',excluded_countries:document.getElementById('excludedCountries').value,unknown_country_policy:document.getElementById('unknownPolicy').value,ai_bot_policy:document.getElementById('aiPolicy').value,social_bot_policy:document.getElementById('socialPolicy').value});dataOf(r);msg(r.msg||'配置已保存');await loadAll();}catch(e){msg(e.message,true);}}
+async function loadSites(){try{const sites=dataOf(await api('GetSites'));const box=document.getElementById('sites');box.innerHTML='';if(!sites.length){box.textContent='未找到 Nginx vhost 配置';return;}sites.forEach(s=>{const row=document.createElement('label');row.className='site';const cb=document.createElement('input');cb.type='checkbox';cb.value=s.name;cb.className='siteCheck';const name=document.createElement('span');name.textContent=s.name;const size=document.createElement('small');size.textContent=Math.round(s.size/1024)+' KB';row.append(cb,name,size);box.append(row);});}catch(e){msg(e.message,true);}}
+function selectAll(v){document.querySelectorAll('.siteCheck').forEach(x=>x.checked=v);}
+function selected(){return Array.from(document.querySelectorAll('.siteCheck:checked')).map(x=>x.value);}
+async function applySites(){const sites=selected();if(!sites.length){msg('请先选择站点',true);return;}if(!confirm('确定部署到 '+sites.length+' 个站点？会备份 vhost 并执行 nginx -t。'))return;try{const r=await api('ApplySites',{sites:sites,reload:document.getElementById('reloadAfter').checked?'1':'0'});dataOf(r);msg(r.msg||'部署完成');await loadAll();}catch(e){msg(e.message,true);}}
+async function removeSites(){const sites=selected();if(!sites.length){msg('请先选择站点',true);return;}if(!confirm('确定移除所选站点的 BT JS Challenge 集成？操作会备份原配置并执行 nginx -t。'))return;try{const r=await api('RemoveSites',{sites:sites,reload:document.getElementById('reloadAfter').checked?'1':'0'});dataOf(r);msg(r.msg||'已移除');await loadAll();}catch(e){msg(e.message,true);}}
+async function reloadNginx(){if(!confirm('确认先执行 nginx -t，然后 reload Nginx？'))return;try{const r=await api('ReloadNginx',{confirm:'1'});dataOf(r);msg(r.msg||'reload 完成');}catch(e){msg(e.message,true);}}
+async function previewNginx(){try{const d=dataOf(await api('PreviewNginx'));const p=document.getElementById('preview');p.textContent=d.snippet+'\n\n模块可用：'+d.auth_request_module+'\nnginx -t：'+JSON.stringify(d.nginx_test);p.classList.remove('hide');}catch(e){msg(e.message,true);}}
+async function importGeo(){const data={blocks4:document.getElementById('blocks4').value.trim(),blocks6:document.getElementById('blocks6').value.trim(),locations:document.getElementById('locations').value.trim()};if(!data.blocks4||!data.blocks6||!data.locations){msg('请填写三个 CSV 文件名',true);return;}if(!confirm('确认用所选 GeoLite2 CSV 重建国家网段库？'))return;try{const r=await api('ImportGeoLiteCSV',data);dataOf(r);msg(r.msg||'导入完成');await loadAll();}catch(e){msg(e.message,true);}}
+async function checkIp(){try{const r=await api('CheckIP',{ip:document.getElementById('testIp').value.trim()});const d=dataOf(r);document.getElementById('testResult').textContent=d.ip+' → '+d.country;}catch(e){document.getElementById('testResult').textContent=e.message;}}
+async function loadLogs(){try{const rows=dataOf(await api('GetLogs',{limit:'100'}));const box=document.getElementById('logs');box.innerHTML='';if(!rows.length){box.textContent='暂无日志';return;}rows.reverse().forEach(x=>{const div=document.createElement('div');div.className='log';div.textContent=[x.time,x.ip,x.country,x.bot_kind+(x.bot?' / '+x.bot:''),x.decision,x.reason,x.path].join(' | ');box.append(div);});}catch(e){msg(e.message,true);}}
+async function serviceAction(operation){try{const r=await api('SetService',{operation});dataOf(r);msg(r.msg||'服务操作完成');await loadAll();}catch(e){msg(e.message,true);}}
+loadAll();loadLogs();
+</script>
+</body></html>
