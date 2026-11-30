@@ -1,4 +1,4 @@
-# BT JS Challenge 0.1.0-beta1
+# BT JS Challenge 智能海外访问验证与反爬防护插件
 
 独立宝塔 Linux 面板第三方插件：海外访问 JavaScript 挑战、真实搜索蜘蛛识别、AI 爬虫策略与访问日志。
 
