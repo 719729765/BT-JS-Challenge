@@ -1,5 +1,7 @@
 # BT JS Challenge 智能海外访问验证与反爬防护插件
 
+https://github.com/719729765/BT-JS-Challenge/blob/main/1.png
+
 面向中国大陆网站的轻量访问安全系统。
 
 三个核心原则：
