@@ -1,0 +1,22 @@
+DB-IP Lite Country data attribution and license notice
+
+The plugin supports importing DB-IP Lite Country data supplied by the administrator.
+DB-IP Lite is licensed under Creative Commons Attribution 4.0 International (CC BY 4.0).
+
+Required attribution link for web applications:
+<a href="https://db-ip.com">IP Geolocation by DB-IP</a>
+
+Project and license information:
+https://db-ip.com/db/lite.php
+
+Download page:
+https://db-ip.com/db/download/ip-to-country-lite
+
+Current documented release at build time: DB-IP Lite Country November 2026 (download page lists 732,796 ranges).
+Direct CSV.GZ URL: https://download.db-ip.com/free/dbip-country-lite-2026-11.csv.gz
+Official download page: https://db-ip.com/db/download/ip-to-country-lite
+
+The original DB-IP database is NOT bundled in this plugin package. The administrator
+must download an appropriate release and import it locally. After import, Geo-IP
+lookups are served from the local SQLite database; no online Geo-IP API is called
+for visitor requests.

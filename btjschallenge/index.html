@@ -1,0 +1,722 @@
+<style>
+#btjsc-plugin-root{
+  --bg:#f5f7fb;--card:#fff;--ink:#182230;--muted:#667085;--line:#e4e9f0;
+  --blue:#315eea;--blue-weak:#edf2ff;--green:#067647;--red:#b42318;--orange:#b54708;
+  --sidebar:#fff;--sidebar-muted:#667085;
+}
+#btjsc-plugin-root *{box-sizing:border-box}
+#btjsc-plugin-root{margin:0;padding:20px;background:var(--bg);color:var(--ink);font:14px/1.6 -apple-system,BlinkMacSystemFont,"Segoe UI","Microsoft YaHei",sans-serif}
+#btjsc-plugin-root button, #btjsc-plugin-root input, #btjsc-plugin-root select, #btjsc-plugin-root textarea{font:inherit}
+#btjsc-plugin-root .wrap{width:100%;max-width:none;margin:0}
+#btjsc-plugin-root .head{display:flex;gap:16px;align-items:center;justify-content:space-between;flex-wrap:wrap;margin:0 0 16px;padding:2px 2px 14px;border-bottom:1px solid var(--line)}
+#btjsc-plugin-root .brand{display:flex;gap:12px;align-items:center}
+#btjsc-plugin-root .logo{width:42px;height:42px;display:grid;place-items:center;border-radius:12px;background:#eaf0ff;color:#244bd6;font-size:22px}
+#btjsc-plugin-root .title{font-size:20px;font-weight:760;letter-spacing:-.3px}
+#btjsc-plugin-root .sub{font-size:12px;color:var(--muted)}
+#btjsc-plugin-root .app-shell{display:grid;grid-template-columns:218px minmax(0,1fr);gap:18px;align-items:start}
+#btjsc-plugin-root .sidebar{position:sticky;top:16px;display:flex;flex-direction:column;min-height:calc(100vh - 112px);padding:12px;background:var(--sidebar);border:1px solid var(--line);border-radius:13px}
+#btjsc-plugin-root .sidebar-label{padding:7px 10px 10px;color:#98a2b3;font-size:11px;font-weight:750;letter-spacing:1px}
+#btjsc-plugin-root .side-nav{display:flex;flex-direction:column;gap:4px}
+#btjsc-plugin-root .nav-item{display:flex;align-items:center;gap:11px;width:100%;min-height:42px;padding:9px 11px;border:0;border-radius:8px;background:transparent;color:#475467;text-align:left;font-weight:600;cursor:pointer;transition:background .15s,color .15s}
+#btjsc-plugin-root .nav-item:hover{background:#f5f7fa;color:#182230}
+#btjsc-plugin-root .nav-item.active{background:var(--blue-weak);color:#244bd6}
+#btjsc-plugin-root .nav-icon{display:inline-grid;place-items:center;width:20px;height:20px;font-size:17px;line-height:1;color:currentColor;opacity:.9}
+#btjsc-plugin-root .sidebar-foot{margin-top:auto;padding:13px 10px 4px;border-top:1px solid var(--line);color:var(--muted);font-size:11px;line-height:1.7}
+#btjsc-plugin-root .workspace{min-width:0}
+#btjsc-plugin-root .pagebar{display:flex;align-items:center;justify-content:space-between;gap:14px;margin:1px 2px 13px;min-height:47px}
+#btjsc-plugin-root .page-title{font-size:19px;font-weight:750;letter-spacing:-.25px}
+#btjsc-plugin-root .page-desc{margin-top:2px;color:var(--muted);font-size:12px}
+#btjsc-plugin-root .page-meta{flex:0 0 auto;color:#667085;font-size:11px;background:#fff;border:1px solid var(--line);border-radius:7px;padding:5px 9px}
+#btjsc-plugin-root .card{background:var(--card);border:1px solid var(--line);border-radius:11px;padding:17px;margin:0 0 13px;box-shadow:none}
+#btjsc-plugin-root .card h3{font-size:15px;margin:0 0 12px;font-weight:730;letter-spacing:-.1px}
+#btjsc-plugin-root .grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:9px}
+#btjsc-plugin-root .stat{padding:12px 13px;background:#f8fafc;border:1px solid var(--line);border-radius:8px}
+#btjsc-plugin-root .stat strong{display:block;font-size:22px;line-height:1.35;letter-spacing:-.4px}
+#btjsc-plugin-root .muted{color:var(--muted)}
+#btjsc-plugin-root .badge{display:inline-flex;align-items:center;padding:3px 9px;border-radius:999px;background:#eef2f6;color:#475467;font-size:11px;font-weight:650;white-space:nowrap}
+#btjsc-plugin-root .good{background:#ecfdf3;color:#027a48}
+#btjsc-plugin-root .warn{background:#fffaeb;color:#b54708}
+#btjsc-plugin-root .bad{background:#fef3f2;color:#b42318}
+#btjsc-plugin-root .row{display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+#btjsc-plugin-root .field{display:flex;flex-direction:column;gap:5px;min-width:180px;flex:1}
+#btjsc-plugin-root .field label{color:#475467;font-size:12px;font-weight:600}
+#btjsc-plugin-root .field input, #btjsc-plugin-root .field select{height:36px;border:1px solid #d0d5dd;border-radius:7px;padding:0 10px;background:#fff;color:var(--ink);font:inherit;min-width:0}
+#btjsc-plugin-root .field input:focus, #btjsc-plugin-root .field select:focus, #btjsc-plugin-root .field textarea:focus{outline:2px solid #dbe5ff;border-color:#7794f5}
+#btjsc-plugin-root .check{display:flex;gap:8px;align-items:center;margin:8px 0}
+#btjsc-plugin-root .check input{width:16px;height:16px;accent-color:var(--blue)}
+#btjsc-plugin-root .btn{border:0;border-radius:7px;background:var(--blue);color:#fff;padding:8px 13px;cursor:pointer;font-weight:650;font-size:13px}
+#btjsc-plugin-root .btn.secondary{background:#f1f3f7;color:#344054}
+#btjsc-plugin-root .btn.danger{background:#b42318}
+#btjsc-plugin-root .btn:hover{filter:brightness(.97)}
+#btjsc-plugin-root .btn:disabled{opacity:.5;cursor:not-allowed}
+#btjsc-plugin-root .actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+#btjsc-plugin-root .notice{padding:10px 12px;border-radius:8px;background:#eff8ff;color:#175cd3;margin:0 0 13px;font-size:12px}
+#btjsc-plugin-root .notice.warn{background:#fffaeb;color:#92400e}
+#btjsc-plugin-root .notice.bad{background:#fef3f2;color:#b42318}
+#btjsc-plugin-root .sites{max-height:260px;overflow:auto;border:1px solid var(--line);border-radius:8px;padding:8px}
+#btjsc-plugin-root .site{display:flex;gap:8px;align-items:center;padding:6px;border-bottom:1px solid #f2f4f7}
+#btjsc-plugin-root .site:last-child{border-bottom:0}
+#btjsc-plugin-root .site small{color:var(--muted);margin-left:auto}
+#btjsc-plugin-root .code{white-space:pre-wrap;overflow:auto;max-height:330px;background:#101828;color:#d0d5dd;border-radius:8px;padding:12px;font:12px/1.5 ui-monospace,monospace}
+#btjsc-plugin-root .logs{max-height:320px;overflow:auto;font:12px/1.5 ui-monospace,monospace}
+#btjsc-plugin-root .log{padding:8px 0;border-bottom:1px solid #eee}
+#btjsc-plugin-root .tablewrap{overflow:auto;border:1px solid var(--line);border-radius:8px;margin-top:10px}
+#btjsc-plugin-root table{width:100%;border-collapse:collapse;font-size:12px;min-width:720px}
+#btjsc-plugin-root th, #btjsc-plugin-root td{text-align:left;padding:8px 9px;border-bottom:1px solid var(--line);vertical-align:middle}
+#btjsc-plugin-root th{background:#f8fafc;color:#475467;position:sticky;top:0}
+#btjsc-plugin-root td select, #btjsc-plugin-root td input{max-width:130px;height:31px;border:1px solid #d0d5dd;border-radius:6px;padding:3px 6px;background:#fff}
+#btjsc-plugin-root .field textarea{min-height:82px;border:1px solid #d0d5dd;border-radius:7px;padding:9px;font:13px/1.5 ui-monospace,monospace}
+#btjsc-plugin-root .mini-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px}
+#btjsc-plugin-root .mini{padding:10px;border:1px solid var(--line);border-radius:8px;background:#f8fafc}
+#btjsc-plugin-root .mini strong{display:block;font-size:20px}
+#btjsc-plugin-root .mini span{font-size:12px;color:var(--muted)}
+#btjsc-plugin-root .hide{display:none!important}
+#btjsc-plugin-root .tab-pane{min-width:0;display:none}
+#btjsc-plugin-root .tab-pane.active{display:block}
+#btjsc-plugin-root #message{margin-top:12px}
+#btjsc-plugin-root .workspace-footer{padding:6px 2px 0;font-size:11px;color:#98a2b3}
+@media (max-width:1050px){#btjsc-plugin-root .app-shell{grid-template-columns:196px minmax(0,1fr);gap:13px}
+#btjsc-plugin-root .grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:760px){#btjsc-plugin-root{padding:12px}
+#btjsc-plugin-root .app-shell{grid-template-columns:minmax(0,1fr);gap:10px}
+#btjsc-plugin-root .sidebar{position:static;min-height:unset;padding:8px}
+#btjsc-plugin-root .sidebar-label, #btjsc-plugin-root .sidebar-foot{display:none}
+#btjsc-plugin-root .side-nav{flex-direction:row;overflow-x:auto;gap:5px;padding-bottom:1px;scrollbar-width:thin}
+#btjsc-plugin-root .nav-item{flex:0 0 auto;width:auto;min-height:38px;padding:8px 10px;gap:7px;font-size:12px;white-space:nowrap}
+#btjsc-plugin-root .nav-icon{width:17px;font-size:15px}
+#btjsc-plugin-root .pagebar{margin:3px 1px 10px}
+#btjsc-plugin-root .page-title{font-size:17px}
+#btjsc-plugin-root .card{padding:14px}
+#btjsc-plugin-root .head{margin-bottom:12px}
+#btjsc-plugin-root .title{font-size:18px}}
+@media (max-width:420px){#btjsc-plugin-root .head{align-items:flex-start}
+#btjsc-plugin-root .head>.row{width:100%}
+#btjsc-plugin-root .grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+#btjsc-plugin-root .stat{padding:10px}
+#btjsc-plugin-root .stat strong{font-size:19px}
+#btjsc-plugin-root .page-meta{display:none}
+#btjsc-plugin-root .field{min-width:100%}
+#btjsc-plugin-root .row>.field{min-width:100%}}
+/* beta4 wide workspace: use the available panel width instead of a narrow centered column */
+#btjsc-plugin-root, #btjsc-plugin-root{width:100%;min-width:0}
+#btjsc-plugin-root{padding:12px 16px}
+#btjsc-plugin-root .wrap{width:100%;max-width:none;margin:0}
+#btjsc-plugin-root .head{min-height:54px;margin-bottom:10px;padding:0 2px 10px}
+#btjsc-plugin-root .app-shell{width:100%;min-height:calc(100vh - 90px);grid-template-columns:184px minmax(0,1fr);gap:14px;align-items:stretch}
+#btjsc-plugin-root .sidebar{top:12px;min-height:calc(100vh - 94px);padding:10px}
+#btjsc-plugin-root .workspace{width:100%;min-width:0;display:flex;flex-direction:column}
+#btjsc-plugin-root .pagebar{min-height:42px;margin:0 2px 10px}
+#btjsc-plugin-root .page-title{font-size:18px}
+#btjsc-plugin-root .card{padding:14px;margin:0;min-width:0}
+#btjsc-plugin-root .card h3{margin-bottom:10px}
+#btjsc-plugin-root .tab-pane.active{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;align-items:start}
+#btjsc-plugin-root .tab-pane>.card{margin:0;min-width:0}
+#btjsc-plugin-root .tab-pane>.card:only-child{grid-column:1/-1}
+#btjsc-plugin-root #panel-overview.active{grid-template-columns:minmax(275px,.78fr) minmax(0,1.72fr)}
+#btjsc-plugin-root #panel-overview>.card:first-child{grid-column:1}
+#btjsc-plugin-root #panel-overview>.card:last-child{grid-column:2}
+#btjsc-plugin-root #panel-overview .grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+#btjsc-plugin-root #panel-overview .strategy-fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px 12px}
+#btjsc-plugin-root #panel-overview .strategy-fields>.field{min-width:0}
+#btjsc-plugin-root #panel-overview .strategy-fields>.field.wide{grid-column:1/-1}
+#btjsc-plugin-root #panel-overview .strategy-fields .row{grid-column:1/-1;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+#btjsc-plugin-root #panel-overview .strategy-fields .row:first-child{grid-template-columns:repeat(3,minmax(0,1fr))}
+#btjsc-plugin-root #panel-overview .strategy-fields .row>.field{min-width:0}
+#btjsc-plugin-root #panel-geo>.card, #btjsc-plugin-root #panel-sites>.card{grid-column:1/-1}
+#btjsc-plugin-root .geo-layout{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(330px,.8fr);gap:18px;align-items:start}
+#btjsc-plugin-root .geo-main, #btjsc-plugin-root .geo-tools{min-width:0}
+#btjsc-plugin-root .geo-main>.grid{grid-template-columns:repeat(3,minmax(0,1fr))}
+#btjsc-plugin-root .geo-tools{display:grid;grid-template-columns:minmax(0,1fr);gap:12px}
+#btjsc-plugin-root .geo-tools details{padding:10px 12px;border:1px solid var(--line);border-radius:9px;background:#fbfcfe}
+#btjsc-plugin-root .geo-tools summary{cursor:pointer;font-weight:650}
+#btjsc-plugin-root .geo-test{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;align-items:end}
+#btjsc-plugin-root .geo-test .field{min-width:0}
+#btjsc-plugin-root #panel-spider>.card{min-width:0}
+#btjsc-plugin-root .spider-table-wrap{overflow:auto;min-width:0}
+#btjsc-plugin-root .spider-stats-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+#btjsc-plugin-root .spider-stats-grid>.tablewrap{min-width:0;margin-top:0}
+#btjsc-plugin-root .spider-stats-grid table{min-width:360px}
+#btjsc-plugin-root #panel-sites .site-layout{display:grid;grid-template-columns:minmax(340px,.9fr) minmax(380px,1.1fr);gap:18px;align-items:start}
+#btjsc-plugin-root .site-picker, #btjsc-plugin-root .site-controls{min-width:0}
+#btjsc-plugin-root .site-picker .sites{max-height:min(52vh,520px);min-height:240px}
+#btjsc-plugin-root .site-controls{padding:12px;border:1px solid var(--line);border-radius:9px;background:#fbfcfe}
+#btjsc-plugin-root .site-controls .actions{margin-top:10px}
+#btjsc-plugin-root #panel-ops>.card{min-width:0}
+#btjsc-plugin-root #panel-ops .field textarea{min-height:112px}
+#btjsc-plugin-root .workspace-footer{margin-top:auto;padding-top:12px}
+/* Wide desktop remains two-column; compact layouts stack only when the usable
+   workspace is genuinely too narrow to keep controls legible. */
+@media (min-width:1500px){#btjsc-plugin-root{padding:14px 20px}
+#btjsc-plugin-root .app-shell{grid-template-columns:194px minmax(0,1fr);gap:16px}
+#btjsc-plugin-root .tab-pane.active{gap:14px}
+#btjsc-plugin-root .card{padding:16px}}
+@media (max-width:1100px){#btjsc-plugin-root .app-shell{grid-template-columns:172px minmax(0,1fr);gap:10px}
+#btjsc-plugin-root .geo-layout{grid-template-columns:minmax(0,1fr)}
+#btjsc-plugin-root #panel-sites .site-layout{grid-template-columns:minmax(0,1fr)}}
+@media (max-width:900px){#btjsc-plugin-root .tab-pane.active{grid-template-columns:minmax(0,1fr)}
+#btjsc-plugin-root #panel-overview.active{grid-template-columns:minmax(0,1fr)}
+#btjsc-plugin-root #panel-overview>.card:first-child, #btjsc-plugin-root #panel-overview>.card:last-child{grid-column:1}}
+@media (max-width:760px){#btjsc-plugin-root{padding:10px}
+#btjsc-plugin-root .app-shell{grid-template-columns:minmax(0,1fr);min-height:0}
+#btjsc-plugin-root .sidebar{min-height:unset}
+#btjsc-plugin-root .workspace-footer{margin-top:0}
+#btjsc-plugin-root .spider-stats-grid{grid-template-columns:minmax(0,1fr)}}
+@media (max-width:520px){#btjsc-plugin-root #panel-overview .strategy-fields, #btjsc-plugin-root #panel-overview .strategy-fields .row, #btjsc-plugin-root #panel-overview .strategy-fields .row:first-child{grid-template-columns:minmax(0,1fr)}
+#btjsc-plugin-root #panel-overview .strategy-fields .row{grid-column:1}
+#btjsc-plugin-root .geo-main>.grid{grid-template-columns:minmax(0,1fr)}
+#btjsc-plugin-root .geo-test{grid-template-columns:minmax(0,1fr)}
+#btjsc-plugin-root .site-controls{padding:10px}
+#btjsc-plugin-root .pagebar{align-items:flex-start}}
+
+/* BT panel template compatibility: fragment root, scoped styles, wide workspace */
+#btjsc-plugin-root{display:block;width:100%;max-width:none;min-width:0;margin:0;padding:12px 16px;background:#f5f7fb;color:#182230;font:14px/1.6 -apple-system,BlinkMacSystemFont,"Segoe UI","Microsoft YaHei",sans-serif;box-sizing:border-box;overflow:visible;}
+#btjsc-plugin-root *,#btjsc-plugin-root *::before,#btjsc-plugin-root *::after{box-sizing:border-box;}
+#btjsc-plugin-root.bt-form{width:100%;max-width:none;min-width:0;margin:0;padding:0;border:0;overflow:visible;}
+#btjsc-plugin-root .wrap{width:100%;max-width:none;min-width:0;margin:0;padding:0;}
+#btjsc-plugin-root .app-shell{width:100%;max-width:none;min-width:0;grid-template-columns:190px minmax(0,1fr);gap:14px;}
+#btjsc-plugin-root .workspace{width:100%;min-width:0;}
+#btjsc-plugin-root .tab-pane.active{display:grid !important;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;align-items:start;}
+#btjsc-plugin-root #panel-overview.active{grid-template-columns:minmax(260px,.78fr) minmax(0,1.72fr);}
+#btjsc-plugin-root #panel-geo>.card,#btjsc-plugin-root #panel-sites>.card{grid-column:1/-1;}
+#btjsc-plugin-root .geo-layout{grid-template-columns:minmax(0,1.2fr) minmax(320px,.8fr);}
+#btjsc-plugin-root #panel-sites .site-layout{grid-template-columns:minmax(320px,.9fr) minmax(360px,1.1fr);}
+#btjsc-plugin-root .page-meta{white-space:nowrap;}
+#btjsc-plugin-root .btjsc-width-status{display:inline-block;margin-left:8px;color:#667085;font-size:11px;}
+@media(max-width:900px){
+ #btjsc-plugin-root .tab-pane.active,#btjsc-plugin-root #panel-overview.active{grid-template-columns:minmax(0,1fr);}
+ #btjsc-plugin-root #panel-overview>.card:first-child,#btjsc-plugin-root #panel-overview>.card:last-child{grid-column:1;}
+ #btjsc-plugin-root .geo-layout,#btjsc-plugin-root #panel-sites .site-layout{grid-template-columns:minmax(0,1fr);}
+}
+@media(max-width:760px){
+ #btjsc-plugin-root{padding:10px;}
+ #btjsc-plugin-root .app-shell{grid-template-columns:minmax(0,1fr);min-height:0;}
+ #btjsc-plugin-root .sidebar{position:static;min-height:unset;}
+ #btjsc-plugin-root .workspace-footer{margin-top:0;}
+}
+
+</style>
+<div id="btjsc-plugin-root" class="bt-form btjsc-plugin-root">
+<div class="wrap">
+  <div class="head">
+    <div class="brand"><div class="logo">🛡</div><div><div class="title">BT JS Challenge <span class="badge">0.2.5</span></div><div class="sub">中国大陆 IP 识别 · 海外访问验证 · 搜索蜘蛛真实性校验</div></div></div>
+    <div class="row"><span id="modeBadge" class="badge warn">监控模式</span><span id="serviceBadge" class="badge">服务检测中</span></div>
+  </div>
+
+  <div class="app-shell">
+    <aside class="sidebar" aria-label="插件功能侧边栏">
+      <div class="sidebar-label">功能导航</div>
+      <nav class="side-nav" aria-label="插件功能导航" role="tablist">
+        <button class="nav-item active" type="button" role="tab" id="tab-overview" data-tab="overview" aria-controls="panel-overview" data-title="总览与策略" data-desc="查看防护状态，并管理全局验证策略。" aria-selected="true" onclick="showTab('overview')"><span class="nav-icon" aria-hidden="true">▦</span><span>总览与策略</span></button>
+        <button class="nav-item" type="button" role="tab" id="tab-geo" data-tab="geo" aria-controls="panel-geo" data-title="地理 IP 库" data-desc="仅维护中国大陆 IPv4/IPv6 网段，其他有效公网 IP 归类为海外。" aria-selected="false" onclick="showTab('geo')"><span class="nav-icon" aria-hidden="true">◎</span><span>地理 IP 库</span></button>
+        <button class="nav-item" type="button" role="tab" id="tab-spider" data-tab="spider" aria-controls="panel-spider" data-title="蜘蛛与爬虫管理" data-desc="配置可信爬虫、AI 爬虫策略及访问限额。" aria-selected="false" onclick="showTab('spider')"><span class="nav-icon" aria-hidden="true">⌁</span><span>蜘蛛与爬虫</span></button>
+        <button class="nav-item" type="button" role="tab" id="tab-sites" data-tab="sites" aria-controls="panel-sites" data-title="站点部署" data-desc="选择 Nginx 站点并管理挑战模块接入。" aria-selected="false" onclick="showTab('sites')"><span class="nav-icon" aria-hidden="true">▣</span><span>站点部署</span></button>
+        <button class="nav-item" type="button" role="tab" id="tab-ops" data-tab="ops" aria-controls="panel-ops" data-title="robots 与日志" data-desc="管理爬虫声明规则，并查看最近访问记录。" aria-selected="false" onclick="showTab('ops')"><span class="nav-icon" aria-hidden="true">≡</span><span>robots 与日志</span></button>
+      </nav>
+      <div class="sidebar-foot">BT JS Challenge<br>本地验证服务 · 127.0.0.1<br>宝塔通用插件运行模式</div>
+    </aside>
+    <main class="workspace">
+      <div class="pagebar">
+        <div><div class="page-title" id="pageTitle">总览与策略</div><div class="page-desc" id="pageDesc">查看防护状态，并管理全局验证策略。</div></div>
+        <div class="page-meta">控制台 · 0.2.3 <span id="btjscWidthStatus" class="btjsc-width-status">宽屏适配检测中</span></div>
+      </div>
+      <div class="notice warn" id="globalNotice">安全默认：仅监控、不拦截；安装时不会修改网站配置或 reload Nginx。地区数据库未导入前不能启用海外挑战。</div>
+      <div id="message" class="notice hide" role="status" aria-live="polite"></div>
+<div class="tab-pane active" id="panel-overview" role="tabpanel" aria-labelledby="tab-overview" tabindex="0" data-pane="overview">
+  <section class="card">
+    <h3>运行状态</h3>
+    <div class="grid">
+      <div class="stat"><strong id="siteCount">-</strong><span class="muted">Nginx 站点</span></div>
+      <div class="stat"><strong id="deployedCount">-</strong><span class="muted">已部署集成</span></div>
+      <div class="stat"><strong id="geoStatus">-</strong><span class="muted">地区网段库</span></div>
+      <div class="stat"><strong id="moduleStatus">-</strong><span class="muted">auth_request 模块</span></div>
+    </div>
+    <div class="actions"><button class="btn secondary" onclick="loadAll()">刷新状态</button><button class="btn secondary" onclick="serviceAction('restart')">重启本地验证服务</button><button class="btn secondary" onclick="serviceAction('status')">检查服务</button></div>
+  </section>
+  <section class="card">
+    <h3>基础防护策略</h3>
+    <div class="strategy-fields">
+    <div class="row">
+      <div class="field"><label>运行模式</label><select id="mode"><option value="monitor">监控模式（只记录、不拦截）</option><option value="challenge">海外 JS 挑战</option></select></div>
+      <div class="field"><label>通行 Cookie 有效期（小时）</label><input id="cookieTtl" type="number" min="1" max="168" value="12"></div>
+      <div class="field"><label>JS 计算挑战难度（12–22）</label><input id="difficulty" type="number" min="12" max="22" value="17"></div>
+    </div>
+    <label class="check"><input id="challengeNonCn" type="checkbox" checked><span>对中国大陆以外地区启用挑战（需先导入国家网段数据库）</span></label>
+    <div class="field"><label>直接放行国家代码（逗号分隔）</label><input id="excludedCountries" value="CN" placeholder="CN,HK,MO,TW"></div>
+    <div class="row" style="margin-top:12px">
+      <div class="field"><label>未知地区 IP 策略</label><select id="unknownPolicy"><option value="monitor">只记录并放行</option><option value="challenge">挑战</option><option value="block">直接拒绝</option></select></div>
+      <div class="field"><label>蜘蛛细分策略</label><div class="notice" style="margin:0">AI 训练、AI 搜索、用户触发访问、社交预览和搜索蜘蛛已移至下方「蜘蛛与爬虫管理」，可逐种单独设置。</div></div>
+    </div>
+    <div class="row" style="margin-top:12px">
+      <div class="field"><label>验证模式（二选一，互相独立）</label><select id="verificationMode"><option value="pow">无感 JS 校验（浏览器自动计算，不显示滑块）</option><option value="slider">滑块校验（直接显示滑块，不执行无感 JS）</option></select></div>
+    </div>
+    <p class="sub">两种模式完全独立。无感 JS 失败不会自动切换滑块；滑块模式也不会先执行无感 JS。需要更换模式时，在这里切换并保存。</p>
+    <div class="notice">验证仅针对顶层 HTML 导航。静态图片、CSS、JS 等资源不返回挑战 HTML；首次直接 POST/API 且无凭证时返回 403，不会擅自重放请求。</div>
+    <div class="actions"><button class="btn" onclick="saveConfig()">保存策略</button><button id="protectionBtn" class="btn danger" onclick="toggleProtection()">启用海外 JS 验证</button></div>
+    </div>
+  </section>
+</div>
+<div class="tab-pane" id="panel-geo" role="tabpanel" aria-labelledby="tab-geo" tabindex="0" data-pane="geo">
+  <section class="card">
+    <h3>中国大陆 IP 网段库（离线识别）</h3>
+    <div class="geo-layout">
+    <div class="geo-main">
+    <p class="muted">插件只保存中国大陆（CN）IPv4/IPv6 网段；命中 CN 归类为国内，未命中且属于有效公网 IP 的归类为海外（含港澳台），私有/保留地址或数据库不可用时归类为未知。请求判定只查询本机 SQLite，不调用在线 GeoIP API。导入 DB-IP Lite 或 GeoLite2 原始数据时会自动筛选 CN，不保存其他国家网段。</p>
+    <div class="grid" style="grid-template-columns:repeat(3,minmax(0,1fr));margin:10px 0">
+      <div class="stat"><strong id="geoRelease">-</strong><span class="muted">当前数据版本</span></div>
+      <div class="stat"><strong id="geoLastUpdate">-</strong><span class="muted">最近同步时间</span></div>
+      <div class="stat"><strong id="geoUpdateStatus">-</strong><span class="muted">更新任务状态</span></div>
+    </div>
+    <div class="row">
+      <label class="check" style="margin:0;flex:1"><input id="geoAutoUpdate" type="checkbox" checked><span>开启自动更新（每天 04:17 检查 DB-IP 当月版本）</span></label>
+      <button class="btn" id="geoSyncButton" onclick="syncGeoNow()">立即检查并同步</button>
+      <button class="btn secondary" onclick="saveGeoUpdateSettings()">保存自动更新设置</button>
+    </div>
+    <p class="sub" id="geoUpdateError" style="margin:8px 0;color:var(--red)"></p>
+    <div class="row" style="margin-top:12px">
+      <div class="field"><label>已下载的 DB-IP Lite CSV / CSV.GZ 文件名</label><input id="dbipFile" placeholder="dbip-country-lite-2026-11.csv.gz"></div>
+      <button class="btn secondary" style="align-self:end" onclick="importDbip()">导入本地 DB-IP 数据</button>
+    </div>
+    <p class="sub">DB-IP Lite 每月更新，原始文件覆盖 IPv4/IPv6；插件只筛选并保存 CN 网段。使用 CC BY 4.0；请保留署名及链接：<a href="https://db-ip.com" target="_blank" rel="noopener">IP Geolocation by DB-IP</a>。下载来源：<a href="https://db-ip.com/db/download/ip-to-country-lite" target="_blank" rel="noopener">DB-IP Country Lite</a>。自动任务只在后台下载和编译；访客请求仍只查询本机 SQLite。</p>
+    </div>
+    <div class="geo-tools">
+    <details><summary>可选：导入 GeoLite2 Country CSV</summary>
+      <p class="muted">将 Blocks IPv4、Blocks IPv6、Locations-en CSV 放入本地 data 目录；导入时仅保留中国大陆 CN 网段。</p>
+      <div class="row">
+        <div class="field"><label>Blocks IPv4 CSV 文件名</label><input id="blocks4" placeholder="GeoLite2-Country-Blocks-IPv4.csv"></div>
+        <div class="field"><label>Blocks IPv6 CSV 文件名</label><input id="blocks6" placeholder="GeoLite2-Country-Blocks-IPv6.csv"></div>
+        <div class="field"><label>Locations CSV 文件名</label><input id="locations" placeholder="GeoLite2-Country-Locations-en.csv"></div>
+      </div>
+      <div class="actions"><button class="btn secondary" onclick="importGeo()">导入 GeoLite2</button></div>
+      <p class="sub"><a href="https://www.maxmind.com/en/geolite2/signup" target="_blank" rel="noopener">MaxMind GeoLite2</a>，请遵守其数据许可。</p>
+    </details>
+    <div class="geo-test"><div class="field"><label>测试 IP 归属地</label><input id="testIp" placeholder="例如 8.8.8.8"></div><button class="btn secondary" onclick="checkIp()">查询</button><span id="testResult" class="muted"></span></div>
+    </div>
+    </div>
+  </section>
+</div>
+<div class="tab-pane" id="panel-spider" role="tabpanel" aria-labelledby="tab-spider" tabindex="0" data-pane="spider">
+  <section class="card">
+    <h3>蜘蛛与爬虫管理</h3>
+    <p class="muted">所有 UA 仅作为候选分类。只有官方 IP 网段快照匹配，或 Google/Bing/Apple FCrDNS 通过，才获得可信搜索蜘蛛免挑战资格。未验证 AI/搜索 UA 不会凭名称自动放行。</p>
+    <div class="row">
+      <div class="field"><label>默认每个爬虫每 IP 每分钟请求数</label><input id="crawlerDefaultRate" type="number" min="1" max="100000" value="120"></div>
+      <div class="field"><label>验证服务同时处理的该爬虫请求数</label><input id="crawlerDefaultConcurrency" type="number" min="1" max="256" value="12"></div>
+      <div class="field"><label>未验证蜘蛛的兜底策略</label><select id="unverifiedCrawlerPolicy"><option value="challenge">JS 挑战</option><option value="monitor">按地区策略处理</option><option value="block">拒绝</option></select></div>
+    </div>
+    <p class="sub">并发数限制的是本插件 auth_request 验证服务正在处理的子请求，不等同于源站页面的完整并发连接限制；监控模式不会因蜘蛛速率/并发设置拒绝请求。</p>
+    <div class="field"><label>管理员 IP / CIDR 白名单（每行一个，最高优先级）</label><textarea id="adminIps" placeholder="203.0.113.10/32&#10;2001:db8::1/128"></textarea></div>
+    <div class="field"><label>监控服务 IP / CIDR 白名单（每行一个）</label><textarea id="monitorIps" placeholder="监控节点 IP 或 CIDR"></textarea></div>
+    <label class="check"><input id="allowUnverifiedSocial" type="checkbox"><span>允许未验证的社交预览 UA 直接放行（易被伪造，谨慎启用）</span></label>
+    <div class="tablewrap"><table><thead><tr><th>爬虫</th><th>分类</th><th>策略</th><th>每 IP 每分钟</th><th>验证并发槽位</th><th>已导入官方 IP 前缀</th></tr></thead><tbody id="crawlerRows"><tr><td colspan="6">正在加载爬虫目录……</td></tr></tbody></table></div>
+    <div class="actions"><button class="btn" onclick="saveSpiderSettings()">保存蜘蛛策略</button><button class="btn secondary" onclick="loadSpiderSettings()">重新读取</button></div>
+    <div style="margin-top:16px;padding-top:12px;border-top:1px solid var(--line)">
+      <strong>官方蜘蛛 IP 名单维护</strong>
+      <p class="sub">优先获取官方 HTTPS 名单；官方源访问失败时，自动尝试下方配置的国内镜像/自定义 HTTPS 地址。成功后保存本地快照，访客请求不会联网。</p>
+      <div class="field"><label>国内镜像 / 自定义备用源（每行一条：爬虫ID=https://JSON地址）</label><textarea id="crawlerSourceOverrides" placeholder="googlebot=https://你的国内镜像域名/googlebot.json&#10;bingbot=https://你的国内镜像域名/bingbot.json&#10;gptbot=https://你的国内镜像域名/gptbot.json"></textarea><span class="sub">官方源优先；官方源失败后才使用这里的备用地址。仅接受 HTTPS，返回内容必须包含可校验的公网 IPv4/IPv6 CIDR。可留空。</span></div>
+      <div class="actions"><button class="btn secondary" onclick="saveCrawlerSourceSettings()">保存备用/自定义源</button></div>
+      <div style="margin-top:12px;padding:12px;border:1px solid var(--line);border-radius:8px">
+        <strong>官方 IP 名单下载地址（官方主数据源）</strong>
+        <p class="sub">下拉选择厂商／爬虫后，会显示对应官方地址；可打开官网或复制链接。官方源仅用于核验和获取名单，不会改成第三方仓库。</p>
+        <div class="row" style="align-items:end">
+          <div class="field" style="flex:2;min-width:220px"><label>选择厂商 / 爬虫</label><select id="officialCrawlerSourceSelect" onchange="renderOfficialCrawlerSource()"><option value="">正在加载官方来源……</option></select></div>
+          <button class="btn secondary" onclick="openOfficialCrawlerSource()">打开官方地址</button>
+          <button class="btn secondary" onclick="copyOfficialCrawlerSource()">复制官方地址</button>
+        </div>
+        <div class="field"><label>官方地址</label><input id="officialCrawlerSourceUrl" type="text" readonly value="" placeholder="选择上方爬虫后显示官方地址"></div>
+        <p class="sub"><a id="officialCrawlerSourceLink" href="#" target="_blank" rel="noopener noreferrer">打开当前官方来源</a></p>
+        <p class="sub" id="officialCrawlerSourceNote"></p>
+        <div class="row" style="align-items:end;margin-top:8px">
+          <div class="field" style="flex:2;min-width:220px"><label>手动导入文件名（先放入服务器 data 目录）</label><input id="crawlerManualFilename" placeholder="例如 googlebot.json"></div>
+          <button class="btn" onclick="importManualCrawlerRanges()">导入选中的官方 IP 名单</button>
+        </div>
+        <p class="sub">服务器文件目录：<code>/www/server/btjschallenge/data/</code>。JSON 地址可直接下载并保存为 .json；Amazon 三个地址是官方网页，请打开后复制页面中的 JSON IP 数据代码块，保存为 .json 再导入。Anthropic 官方名单会同时应用到 ClaudeBot、Claude-User 和 Claude-SearchBot。</p>
+      </div>
+      <div class="row">
+        <label class="check"><input type="checkbox" id="crawlerAutoUpdate" checked> 每天自动检查并更新（04:23）</label>
+        <span class="muted" id="crawlerUpdateStatus">读取更新状态中…</span>
+      </div>
+      <div class="actions">
+        <button class="btn" id="crawlerUpdateButton" onclick="syncCrawlerRanges()">立即更新官方蜘蛛 IP 名单</button>
+        <button class="btn secondary" onclick="saveCrawlerUpdateSettings()">保存自动更新设置</button>
+      </div>
+      <p class="sub" id="crawlerUpdateError"></p>
+    </div>
+  </section>
+  <section class="card">
+    <h3>蜘蛛统计</h3>
+    <div class="row"><div class="field" style="max-width:200px"><label>统计周期</label><select id="spiderDays" onchange="loadSpiderStats()"><option value="1">最近 24 小时</option><option value="7" selected>最近 7 天</option><option value="30">最近 30 天</option><option value="90">最近 90 天</option></select></div><button class="btn secondary" style="align-self:end" onclick="loadSpiderStats()">刷新统计</button></div>
+    <div class="mini-grid" style="margin-top:10px"><div class="mini"><strong id="spiderTotal">0</strong><span>蜘蛛请求</span></div><div class="mini"><strong id="spiderVerified">0</strong><span>已验证请求</span></div><div class="mini"><strong id="spiderDenied">0</strong><span>被拒绝请求</span></div></div>
+    <div class="spider-stats-grid">
+    <div class="tablewrap"><table><thead><tr><th>爬虫</th><th>类型</th><th>请求</th><th>验证成功</th><th>拒绝</th></tr></thead><tbody id="spiderStatsRows"><tr><td colspan="5">暂无统计数据</td></tr></tbody></table></div>
+    <div class="tablewrap"><table><thead><tr><th>国家</th><th>请求数</th></tr></thead><tbody id="spiderCountryRows"><tr><td colspan="2">暂无数据</td></tr></tbody></table></div>
+    <div class="tablewrap"><table><thead><tr><th>站点</th><th>请求数</th></tr></thead><tbody id="spiderSiteRows"><tr><td colspan="2">暂无数据</td></tr></tbody></table></div>
+    <div class="tablewrap"><table><thead><tr><th>站点</th><th>URL</th><th>请求数</th></tr></thead><tbody id="spiderUrlRows"><tr><td colspan="3">暂无数据</td></tr></tbody></table></div>
+    </div>
+  </section>
+</div>
+<div class="tab-pane" id="panel-sites" role="tabpanel" aria-labelledby="tab-sites" tabindex="0" data-pane="sites">
+  <section class="card">
+    <h3>网站部署（手动启用）</h3>
+    <p class="muted">只支持 Nginx。插件会备份被修改的 vhost 文件并执行 nginx -t；默认不 reload。必须确认 nginx -T 已加载集成后才能启用挑战。先在测试站点验证，再部署到生产站点。</p>
+    <div class="site-layout">
+      <div class="site-picker">
+        <div class="actions" style="margin:0 0 10px"><button class="btn secondary" onclick="loadSites()">刷新站点</button><button class="btn secondary" onclick="selectAll(true)">全选</button><button class="btn secondary" onclick="selectAll(false)">全不选</button></div>
+        <div class="sites" id="sites"><span class="muted">正在读取站点列表……</span></div>
+      </div>
+      <div class="site-controls">
+        <h3>部署操作</h3>
+        <label class="check"><input type="checkbox" id="reloadAfter"><span>部署通过 nginx -t 后立即 reload（谨慎勾选）</span></label>
+        <div class="actions"><button class="btn" onclick="applySites()">部署到所选站点</button><button class="btn danger" onclick="removeSites()">移除所选站点集成</button></div>
+        <div class="actions"><button class="btn secondary" onclick="reloadNginx()">单独测试并 reload Nginx</button><button class="btn secondary" onclick="previewNginx()">预览 Nginx 配置</button></div>
+        <pre id="preview" class="code hide"></pre>
+      </div>
+    </div>
+  </section>
+</div>
+<div class="tab-pane" id="panel-ops" role="tabpanel" aria-labelledby="tab-ops" tabindex="0" data-pane="ops">
+  <section class="card">
+    <h3>robots.txt 管理（遵循式声明）</h3>
+    <p class="notice warn">robots.txt 不是安全拦截工具，只对遵循协议的爬虫提出抓取规则；不守规则的机器人仍可访问。真正封禁请使用爬虫策略、IP 规则或 WAF。</p>
+    <div class="field"><label>网站 robots.txt 绝对路径（每行一个，仅允许 /www/wwwroot 下）</label><textarea id="robotsPaths" placeholder="/www/wwwroot/example.com/robots.txt"></textarea></div>
+    <div class="field"><label>Disallow: / 的爬虫 ID（每行或逗号分隔）</label><textarea id="robotsAgents" placeholder="gptbot&#10;claudebot&#10;ccbot"></textarea></div>
+    <div class="actions"><button class="btn secondary" onclick="saveRobotsConfig()">保存管理配置</button><button class="btn secondary" onclick="previewRobots()">预览生成规则</button><button class="btn" onclick="applyRobots()">备份并写入 robots.txt</button><button class="btn danger" onclick="removeRobots()">移除插件管理规则</button></div>
+    <pre id="robotsPreview" class="code hide"></pre>
+  </section>
+  <section class="card">
+    <h3>蜘蛛与访问日志</h3>
+    <p class="muted">Googlebot、Bingbot、Applebot 只有 UA 命中且通过 PTR 反查、正向 DNS 回查后才免挑战。AI 爬虫按上方策略处理；社交预览默认只记录并放行，以免分享卡片失效。</p>
+    <div class="actions"><button class="btn secondary" onclick="loadLogs()">刷新最近日志</button></div>
+    <div id="logs" class="logs muted">暂无日志</div>
+  </section>
+</div>
+      <p class="workspace-footer">BT JS Challenge 0.2.3 · 本地验证服务仅监听 127.0.0.1 · 不修改宝塔面板核心文件</p>
+    </main>
+  </div>
+</div>
+</div>
+<script>
+
+/* BTJSC_PLUGIN_ONLY_MODAL_LAYOUT_V3
+ * Adapted from the user's proven Layui modal layout helper.
+ * Only sizes the Layui layer containing #btjsc-plugin-root; does not patch Baota core.
+ */
+(function () {
+  'use strict';
+
+  var ROOT_ID = 'btjsc-plugin-root';
+  var STYLE_ID = 'btjsc-plugin-only-modal-layout-v3';
+  var RETRY_DELAYS = [0, 80, 220, 500, 900, 1400];
+  var resizeTimer = null;
+  var activeLayer = null;
+  var observer = null;
+
+  function addStyle(doc) {
+    if (!doc || !doc.createElement || doc.getElementById(STYLE_ID)) return;
+    var style = doc.createElement('style');
+    style.id = STYLE_ID;
+    style.type = 'text/css';
+    style.textContent = [
+      /* Layui modal: only a layer explicitly marked as this plugin's layer. */
+      '.layui-layer.btjsc-plugin-modal-v3{box-sizing:border-box!important;max-width:calc(100vw - 16px)!important;}',
+      '.layui-layer.btjsc-plugin-modal-v3>.layui-layer-content{box-sizing:border-box!important;overflow-y:auto!important;overflow-x:hidden!important;background:#f5f7fb!important;}',
+      /* Plugin shell: force a true horizontal flex layout, overriding host .bt-form rules. */
+      '#' + ROOT_ID + '.btjsc-layout-v3{display:block!important;width:100%!important;max-width:none!important;min-width:0!important;height:auto!important;min-height:100%!important;box-sizing:border-box!important;}',
+      '#' + ROOT_ID + '.btjsc-layout-v3 .wrap{display:block!important;width:100%!important;max-width:none!important;min-width:0!important;margin:0!important;box-sizing:border-box!important;}',
+      '#' + ROOT_ID + '.btjsc-layout-v3 .app-shell{display:flex!important;flex-direction:row!important;flex-wrap:nowrap!important;align-items:stretch!important;gap:14px!important;width:100%!important;min-width:0!important;min-height:100%!important;height:auto!important;box-sizing:border-box!important;}',
+      '#' + ROOT_ID + '.btjsc-layout-v3 .app-shell>.sidebar{display:flex!important;float:none!important;flex-direction:column!important;width:var(--btjsc-nav-width,184px)!important;min-width:var(--btjsc-nav-width,184px)!important;max-width:var(--btjsc-nav-width,184px)!important;flex:0 0 var(--btjsc-nav-width,184px)!important;align-self:stretch!important;position:relative!important;top:auto!important;height:auto!important;max-height:none!important;min-height:0!important;overflow-x:hidden!important;overflow-y:auto!important;box-sizing:border-box!important;}',
+      '#' + ROOT_ID + '.btjsc-layout-v3 .app-shell>.workspace{display:flex!important;float:none!important;flex:1 1 0!important;flex-direction:column!important;width:0!important;max-width:none!important;min-width:0!important;margin:0!important;box-sizing:border-box!important;}',
+      '#' + ROOT_ID + '.btjsc-layout-v3 .workspace>*{min-width:0!important;max-width:100%!important;box-sizing:border-box!important;}',
+      '#' + ROOT_ID + '.btjsc-layout-v3 .tab-pane.active{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:12px!important;align-items:start!important;width:100%!important;min-width:0!important;}',
+      '#' + ROOT_ID + '.btjsc-layout-v3 .tab-pane.active>.card{min-width:0!important;width:auto!important;max-width:100%!important;}',
+      '#' + ROOT_ID + '.btjsc-layout-v3 #panel-overview.active{grid-template-columns:minmax(260px,.78fr) minmax(0,1.72fr)!important;}',
+      '#' + ROOT_ID + '.btjsc-layout-v3 #panel-overview>.card:first-child{grid-column:1!important;}',
+      '#' + ROOT_ID + '.btjsc-layout-v3 #panel-overview>.card:last-child{grid-column:2!important;}',
+      '#' + ROOT_ID + '.btjsc-layout-v3 #panel-overview .grid{grid-template-columns:repeat(2,minmax(0,1fr))!important;}',
+      '#' + ROOT_ID + '.btjsc-layout-v3 .geo-layout{display:grid!important;grid-template-columns:minmax(0,1.2fr) minmax(280px,.8fr)!important;gap:14px!important;min-width:0!important;}',
+      '#' + ROOT_ID + '.btjsc-layout-v3 #panel-sites .site-layout{display:grid!important;grid-template-columns:minmax(0,.95fr) minmax(0,1.05fr)!important;gap:14px!important;min-width:0!important;}',
+      '#' + ROOT_ID + '.btjsc-layout-v3 .spider-stats-grid{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:10px!important;}',
+      '#' + ROOT_ID + '.btjsc-layout-v3 .spider-stats-grid>*{min-width:0!important;}',
+      '#' + ROOT_ID + '.btjsc-layout-v3 .tablewrap{width:100%!important;max-width:100%!important;min-width:0!important;overflow-x:auto!important;}',
+      '#' + ROOT_ID + '.btjsc-layout-v3 .pagebar{max-width:100%!important;min-width:0!important;box-sizing:border-box!important;}',
+      '#' + ROOT_ID + '.btjsc-layout-v3 .head{max-width:100%!important;min-width:0!important;box-sizing:border-box!important;}',
+      /* Decide columns from the real plugin workspace width, not only viewport media queries. */
+      '#' + ROOT_ID + '.btjsc-layout-v3.btjsc-layout-single .tab-pane.active,' +
+      '#' + ROOT_ID + '.btjsc-layout-v3.btjsc-layout-single #panel-overview.active{grid-template-columns:minmax(0,1fr)!important;}',
+      '#' + ROOT_ID + '.btjsc-layout-v3.btjsc-layout-single #panel-overview>.card:first-child,' +
+      '#' + ROOT_ID + '.btjsc-layout-v3.btjsc-layout-single #panel-overview>.card:last-child{grid-column:1!important;}',
+      '#' + ROOT_ID + '.btjsc-layout-v3.btjsc-layout-single .geo-layout,' +
+      '#' + ROOT_ID + '.btjsc-layout-v3.btjsc-layout-single #panel-sites .site-layout{grid-template-columns:minmax(0,1fr)!important;}',
+      '#' + ROOT_ID + '.btjsc-layout-v3.btjsc-layout-tiny .spider-stats-grid{grid-template-columns:minmax(0,1fr)!important;}',
+      '#' + ROOT_ID + '.btjsc-layout-v3.btjsc-layout-compact .app-shell{flex-direction:column!important;gap:10px!important;}',
+      '#' + ROOT_ID + '.btjsc-layout-v3.btjsc-layout-compact .app-shell>.sidebar{width:100%!important;min-width:0!important;max-width:none!important;flex:0 0 auto!important;min-height:0!important;padding:8px!important;}',
+      '#' + ROOT_ID + '.btjsc-layout-v3.btjsc-layout-compact .sidebar-label,' +
+      '#' + ROOT_ID + '.btjsc-layout-v3.btjsc-layout-compact .sidebar-foot{display:none!important;}',
+      '#' + ROOT_ID + '.btjsc-layout-v3.btjsc-layout-compact .side-nav{flex-direction:row!important;overflow-x:auto!important;gap:5px!important;}',
+      '#' + ROOT_ID + '.btjsc-layout-v3.btjsc-layout-compact .nav-item{flex:0 0 auto!important;width:auto!important;white-space:nowrap!important;}',
+      '#' + ROOT_ID + '.btjsc-layout-v3.btjsc-layout-compact .app-shell>.workspace{width:100%!important;flex:1 1 auto!important;}'
+    ].join('\n');
+    (doc.head || doc.documentElement).appendChild(style);
+  }
+
+  function getRoot() {
+    return document.getElementById(ROOT_ID);
+  }
+
+  function getLayerForNode(node) {
+    var current = node;
+    while (current && current !== current.ownerDocument) {
+      if (current.classList && current.classList.contains('layui-layer')) return current;
+      current = current.parentNode;
+    }
+    return null;
+  }
+
+  function findTarget() {
+    var root = getRoot();
+    if (!root) return null;
+    var frame = null;
+    var hostDoc = document;
+    var hostWin = window;
+    var layer = null;
+
+    /* In iframe mode the Layui layer belongs to the frame's owner document. */
+    try {
+      frame = window.frameElement || null;
+      if (frame) {
+        hostDoc = frame.ownerDocument || document;
+        hostWin = hostDoc.defaultView || window;
+        layer = getLayerForNode(frame);
+      }
+    } catch (e) {}
+
+    /* Inline mode: the plugin root itself may be nested in the Layui content. */
+    if (!layer) {
+      layer = getLayerForNode(root);
+      if (layer) {
+        hostDoc = layer.ownerDocument || document;
+        hostWin = hostDoc.defaultView || window;
+      }
+    }
+
+    if (layer) {
+      var content = layer.querySelector('.layui-layer-content');
+      var computed = hostWin.getComputedStyle ? hostWin.getComputedStyle(layer) : null;
+      if (!content || (computed && (computed.display === 'none' || computed.visibility === 'hidden'))) return null;
+    }
+    return { root: root, frame: frame, layer: layer, hostDoc: hostDoc, hostWin: hostWin };
+  }
+
+  function viewportSize(hostWin) {
+    var de = hostWin.document.documentElement || {};
+    var width = Number(de.clientWidth) || Number(hostWin.innerWidth) || 1024;
+    var height = Number(de.clientHeight) || Number(hostWin.innerHeight) || 768;
+    return { width: width, height: height };
+  }
+
+  function applyLayout() {
+    var target = findTarget();
+    if (!target) return false;
+
+    var root = target.root;
+    var frame = target.frame;
+    var layer = target.layer;
+    var hostDoc = target.hostDoc;
+    var hostWin = target.hostWin;
+    var vp = viewportSize(hostWin);
+    var wideViewport = vp.width >= 900;
+
+    /* Add scoped rules in the plugin document and, separately, in the host document. */
+    addStyle(root.ownerDocument || document);
+    if (hostDoc !== (root.ownerDocument || document)) addStyle(hostDoc);
+    root.classList.add('btjsc-layout-v3');
+
+    if (layer) {
+      var usableWidth = Math.max(320, vp.width - 16);
+      var usableHeight = Math.max(280, vp.height - 16);
+      var width = Math.min(1680, Math.floor(vp.width * 0.94), usableWidth);
+      var height;
+
+      if (wideViewport) {
+        /* Keep width:height >= 2:1 where the available viewport permits it. */
+        width = Math.min(width, Math.floor(usableHeight * 2));
+        height = Math.min(900, Math.floor(vp.height * 0.92), Math.floor(width / 2));
+      } else {
+        height = Math.min(900, Math.floor(vp.height * 0.92), usableHeight);
+      }
+
+      width = Math.max(320, width);
+      height = Math.max(260, height);
+      var left = Math.max(8, Math.floor((vp.width - width) / 2));
+      var top = Math.max(8, Math.floor((vp.height - height) / 2));
+      var title = layer.querySelector('.layui-layer-title');
+      var buttons = layer.querySelector('.layui-layer-btn');
+      var titleHeight = title ? (title.getBoundingClientRect().height || title.offsetHeight || 42) : 0;
+      var buttonHeight = buttons ? (buttons.getBoundingClientRect().height || buttons.offsetHeight || 0) : 0;
+      var contentHeight = Math.max(180, height - titleHeight - buttonHeight - 2);
+
+      layer.classList.add('btjsc-plugin-modal-v3');
+      layer.style.setProperty('box-sizing', 'border-box', 'important');
+      layer.style.setProperty('width', width + 'px', 'important');
+      layer.style.setProperty('height', height + 'px', 'important');
+      layer.style.setProperty('left', left + 'px', 'important');
+      layer.style.setProperty('top', top + 'px', 'important');
+      layer.style.setProperty('max-width', 'calc(100vw - 16px)', 'important');
+      var navWidth = Math.min(220, Math.max(148, Math.round(width * 0.15)));
+      layer.style.setProperty('--btjsc-nav-width', navWidth + 'px');
+      root.style.setProperty('--btjsc-nav-width', navWidth + 'px');
+
+      var content = layer.querySelector('.layui-layer-content');
+      if (content) {
+        content.style.setProperty('box-sizing', 'border-box', 'important');
+        content.style.setProperty('width', '100%', 'important');
+        content.style.setProperty('height', contentHeight + 'px', 'important');
+        content.style.setProperty('max-height', contentHeight + 'px', 'important');
+        content.style.setProperty('overflow-y', 'auto', 'important');
+        content.style.setProperty('overflow-x', 'hidden', 'important');
+        content.style.setProperty('background-color', '#f5f7fb', 'important');
+      }
+      if (frame) {
+        frame.style.setProperty('display', 'block', 'important');
+        frame.style.setProperty('width', '100%', 'important');
+        frame.style.setProperty('height', '100%', 'important');
+        frame.style.setProperty('max-width', 'none', 'important');
+        frame.style.setProperty('border', '0', 'important');
+      }
+    } else {
+      /* For inline rendering, do not resize arbitrary panel ancestors. */
+      root.style.setProperty('width', '100%', 'important');
+      root.style.setProperty('max-width', 'none', 'important');
+      root.style.setProperty('min-width', '0', 'important');
+      var inlineWidth = root.getBoundingClientRect().width || root.clientWidth || 0;
+      root.style.setProperty('--btjsc-nav-width', Math.min(220, Math.max(148, Math.round(inlineWidth * 0.15))) + 'px');
+    }
+
+    var workspace = root.querySelector('.app-shell>.workspace');
+    var rootWidth = root.getBoundingClientRect().width || root.clientWidth || 0;
+    var workspaceWidth = workspace ? (workspace.getBoundingClientRect().width || workspace.clientWidth || 0) : Math.max(0, rootWidth - 210);
+    var viewportCompact = vp.width < 760;
+    var effectiveWidth = workspaceWidth || Math.max(0, rootWidth - 210);
+    root.classList.toggle('btjsc-layout-compact', viewportCompact);
+    root.classList.toggle('btjsc-layout-single', effectiveWidth < 640);
+    root.classList.toggle('btjsc-layout-tiny', effectiveWidth < 440);
+    root.classList.toggle('btjsc-layout-wide', effectiveWidth >= 900);
+
+    var status = root.querySelector('#btjscWidthStatus');
+    if (status) {
+      var ratio = (wideViewport && layer && height) ? (width / height).toFixed(2) + ':1' : '自适应';
+      status.textContent = (layer ? ('弹窗 ' + Math.round(width) + '×' + Math.round(height) + ' · ' + ratio) : ('内容区 ' + Math.round(rootWidth) + 'px'));
+    }
+    activeLayer = layer;
+    return true;
+  }
+
+  function scheduleInitial() {
+    RETRY_DELAYS.forEach(function (delay) {
+      window.setTimeout(applyLayout, delay);
+    });
+  }
+
+  function onResize() {
+    if (resizeTimer) window.clearTimeout(resizeTimer);
+    resizeTimer = window.setTimeout(applyLayout, 120);
+  }
+
+  function boot() {
+    addStyle(document);
+    scheduleInitial();
+    window.addEventListener('resize', onResize, false);
+    window.addEventListener('btjsc-modal-layout-refresh', applyLayout, false);
+
+    if (!findTarget() && window.MutationObserver && document.body) {
+      observer = new MutationObserver(function () {
+        if (findTarget()) {
+          scheduleInitial();
+          if (observer) observer.disconnect();
+        }
+      });
+      observer.observe(document.body, { childList: true, subtree: true });
+      window.setTimeout(function () { if (observer) observer.disconnect(); }, 10000);
+    }
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', boot, { once: true });
+  } else {
+    boot();
+  }
+})();
+
+function btjscExpandHostWindow(){
+  /* Public wrapper retained for the existing resize hook; implementation lives above. */
+  var root=document.getElementById('btjsc-plugin-root');
+  return !!(root && root.classList.contains('btjsc-layout-v3'));
+}
+function btjscScheduleHostResize(){
+  /* Retry after Baota/Layui finishes its own initial 700px dialog sizing. */
+  [0,80,220,500,900,1400].forEach(function(delay){
+    window.setTimeout(function(){
+      window.dispatchEvent(new Event('btjsc-modal-layout-refresh'));
+    },delay);
+  });
+}
+
+const apiBase='/plugin?action=a&name=btjschallenge&s=';
+let officialCrawlerSources=[];
+function api(method,data={}){
+  return new Promise((resolve,reject)=>{
+    if(!window.jQuery){reject(new Error('宝塔面板 jQuery 未加载'));return;}
+    $.post(apiBase+encodeURIComponent(method),data,function(r){
+      if(typeof r==='string'){try{r=JSON.parse(r);}catch(e){reject(new Error('面板返回数据无法解析'));return;}}
+      resolve(r);
+    }).fail(function(xhr){reject(new Error('面板 API 请求失败：HTTP '+(xhr.status||'unknown')));});
+  });
+}
+function msg(text,bad=false){const n=document.getElementById('message');n.textContent=text;n.classList.remove('hide','bad','warn');n.classList.add(bad?'bad':'warn');window.scrollTo({top:0,behavior:'smooth'});}
+function showTab(name){document.querySelectorAll('[data-pane]').forEach(x=>{const active=x.dataset.pane===name;x.classList.toggle('active',active);x.setAttribute('aria-hidden',active?'false':'true');});document.querySelectorAll('[data-tab]').forEach(x=>{const active=x.dataset.tab===name;x.classList.toggle('active',active);x.setAttribute('aria-selected',active?'true':'false');x.tabIndex=active?0:-1;if(active){document.getElementById('pageTitle').textContent=x.dataset.title||x.textContent.trim();document.getElementById('pageDesc').textContent=x.dataset.desc||'';}});}
+function dataOf(r){if(r&&r.status===false)throw new Error(r.msg||'操作失败');return r.data;}
+function makeCell(row,value){const td=document.createElement('td');td.textContent=value===undefined||value===null?'':String(value);row.append(td);return td;}
+function makeSelect(options,value,cls){const el=document.createElement('select');el.className=cls||'';options.forEach(([v,label])=>{const o=document.createElement('option');o.value=v;o.textContent=label;el.append(o);});el.value=value;return el;}
+function makeNumber(value,min,max,cls){const el=document.createElement('input');el.type='number';el.min=min;el.max=max;el.value=value;el.className=cls;return el;}
+function renderGeoStatus(s){document.getElementById('geoAutoUpdate').checked=!!s.geo_auto_update;document.getElementById('geoRelease').textContent=s.geo_release||'未记录';document.getElementById('geoLastUpdate').textContent=s.geo_last_update||'尚未同步';document.getElementById('geoUpdateStatus').textContent=s.geo_last_update_status||(s.geo_auto_update?(s.geo_cron_installed?'定时任务已安装':'定时任务未安装'):'自动更新已关闭');document.getElementById('geoUpdateError').textContent=s.geo_last_error||(s.geo_auto_update&&!s.geo_cron_installed?'未检测到自动更新计划任务，请检查 /etc/cron.d 权限。':'');}
+async function saveGeoUpdateSettings(){try{const r=await api('SaveGeoUpdateSettings',{enabled:document.getElementById('geoAutoUpdate').checked?'1':'0'});dataOf(r);msg(r.msg||'自动更新设置已保存');const s=dataOf(await api('GetStatus'));renderGeoStatus(s);}catch(e){msg(e.message,true);}}
+async function syncGeoNow(){const btn=document.getElementById('geoSyncButton');if(!confirm('立即向 DB-IP 检查并下载最新可用的 Country Lite 月度数据库？插件将只保留中国大陆 CN 网段，同步期间现有数据库继续可用。'))return;btn.disabled=true;btn.textContent='正在同步…';try{const r=await api('SyncGeoDatabase');dataOf(r);msg(r.msg||'同步检查完成');await loadAll();}catch(e){msg(e.message,true);try{renderGeoStatus(dataOf(await api('GetStatus')));}catch(_){}}finally{btn.disabled=false;btn.textContent='立即检查并同步';}}
+async function importDbip(){const filename=document.getElementById('dbipFile').value.trim();if(!filename){msg('请先将 DB-IP Lite CSV.GZ 放入服务器 data 目录并填写文件名',true);return;}if(!confirm('确认编译本地 DB-IP 数据库？仅保留中国大陆 CN 网段，现有 SQLite 数据库会被新库原子替换。'))return;try{const r=await api('ImportDBIPCSV',{filename});const d=dataOf(r);msg((r.msg||'导入完成')+'；记录数：'+d.records);await loadAll();}catch(e){msg(e.message,true);}}
+async function loadSpiderSettings(){try{const d=dataOf(await api('GetSpiderConfig'));officialCrawlerSources=d.official_sources||[];const officialSelect=document.getElementById('officialCrawlerSourceSelect');officialSelect.replaceChildren();officialCrawlerSources.forEach(src=>{const option=document.createElement('option');option.value=src.id;option.textContent=src.label+(src.mode==='page'?'（官方网页）':'（官方 JSON）');officialSelect.append(option);});renderOfficialCrawlerSource();document.getElementById('crawlerDefaultRate').value=d.crawler_rate_default_per_minute;document.getElementById('crawlerDefaultConcurrency').value=d.crawler_concurrency_default;document.getElementById('unverifiedCrawlerPolicy').value=d.unverified_crawler_policy;document.getElementById('adminIps').value=(d.admin_ips||[]).join('\n');document.getElementById('monitorIps').value=(d.monitor_ips||[]).join('\n');document.getElementById('allowUnverifiedSocial').checked=!!d.allow_unverified_social;const tbody=document.getElementById('crawlerRows');tbody.replaceChildren();d.crawlers.forEach(c=>{const tr=document.createElement('tr');makeCell(tr,c.name);const kinds={search:'搜索索引',ai_training:'AI 训练',ai_search:'AI 搜索',ai_user:'用户触发访问',social_preview:'社交预览',robots_only:'robots.txt 控制项'};makeCell(tr,kinds[c.kind]||c.kind);const ptd=document.createElement('td');ptd.append(makeSelect([['allow','放行（需可信）'],['monitor','按地区策略'],['challenge','挑战'],['block','拒绝']],c.policy,'crawler-policy'));ptd.firstChild.dataset.id=c.id;tr.append(ptd);const rtd=document.createElement('td');const rate=makeNumber(c.rate_per_minute,1,100000,'crawler-rate');rate.dataset.id=c.id;rtd.append(rate);tr.append(rtd);const ctd=document.createElement('td');const concurrency=makeNumber(c.concurrency,1,256,'crawler-concurrency');concurrency.dataset.id=c.id;ctd.append(concurrency);tr.append(ctd);makeCell(tr,c.official_prefixes||0);tbody.append(tr);});if(!d.crawlers.length){const tr=document.createElement('tr');makeCell(tr,'暂无爬虫目录');tbody.append(tr);}document.getElementById('crawlerAutoUpdate').checked=!!d.auto_update;
+document.getElementById('crawlerSourceOverrides').value=d.source_overrides_text||'';
+document.getElementById('crawlerUpdateStatus').textContent=(d.last_update_status||'尚未更新')+(d.last_update?' · '+d.last_update:'');
+document.getElementById('crawlerUpdateError').textContent=d.last_error||'';
+}catch(e){msg(e.message,true);}}
+function getSelectedOfficialCrawlerSource(){const id=document.getElementById('officialCrawlerSourceSelect').value;return officialCrawlerSources.find(x=>x.id===id)||null;}
+function renderOfficialCrawlerSource(){const src=getSelectedOfficialCrawlerSource();const url=document.getElementById('officialCrawlerSourceUrl');const link=document.getElementById('officialCrawlerSourceLink');const note=document.getElementById('officialCrawlerSourceNote');url.value=src?src.url:'';link.href=src?src.url:'#';link.textContent=src?('打开 '+src.label+' 官方地址'):'尚未选择官方来源';link.style.pointerEvents=src?'auto':'none';note.textContent=src?(src.note||'')+(src.mode==='page'?' 自动更新不会直接抓取此 HTML 页面；请手动保存页面中的 JSON 数据。':' 可直接从此官方地址下载 JSON。'):'';}
+function openOfficialCrawlerSource(){const src=getSelectedOfficialCrawlerSource();if(!src){msg('请先选择官方来源',true);return;}window.open(src.url,'_blank','noopener,noreferrer');}
+async function copyOfficialCrawlerSource(){const src=getSelectedOfficialCrawlerSource();if(!src){msg('请先选择官方来源',true);return;}try{if(navigator.clipboard&&navigator.clipboard.writeText){await navigator.clipboard.writeText(src.url);}else{const field=document.getElementById('officialCrawlerSourceUrl');field.focus();field.select();if(!document.execCommand('copy'))throw new Error('浏览器不支持自动复制，请手动复制地址');}msg('官方地址已复制');}catch(e){msg('复制失败，请手动复制地址栏内容：'+e.message,true);}}
+async function importManualCrawlerRanges(){const src=getSelectedOfficialCrawlerSource();const filename=document.getElementById('crawlerManualFilename').value.trim();if(!src){msg('请先选择官方来源',true);return;}if(!filename){msg('请先将官方 JSON 文件放入服务器 data 目录并填写文件名',true);return;}if(!confirm('确认从服务器 data 目录导入 '+src.label+' 的官方 IP 名单？只有该来源登记的官方地址可导入，导入后将重启验证服务。'))return;try{const r=await api('ImportCrawlerRanges',{source_id:src.id,source_url:src.url,filename});const d=dataOf(r);msg((r.msg||'官方 IP 名单导入成功')+'；导入前缀数：'+(d.prefixes||0));await loadSpiderSettings();}catch(e){msg(e.message,true);}}
+async function saveSpiderSettings(){try{const policies={},rates={},concurrency={};document.querySelectorAll('.crawler-policy').forEach(x=>policies[x.dataset.id]=x.value);document.querySelectorAll('.crawler-rate').forEach(x=>rates[x.dataset.id]=x.value);document.querySelectorAll('.crawler-concurrency').forEach(x=>concurrency[x.dataset.id]=x.value);const r=await api('SaveSpiderConfig',{crawler_policies:JSON.stringify(policies),crawler_rate_limits:JSON.stringify(rates),crawler_concurrency_limits:JSON.stringify(concurrency),crawler_rate_default_per_minute:document.getElementById('crawlerDefaultRate').value,crawler_concurrency_default:document.getElementById('crawlerDefaultConcurrency').value,unverified_crawler_policy:document.getElementById('unverifiedCrawlerPolicy').value,admin_ips:document.getElementById('adminIps').value,monitor_ips:document.getElementById('monitorIps').value,allow_unverified_social:document.getElementById('allowUnverifiedSocial').checked?'1':'0'});dataOf(r);msg(r.msg||'蜘蛛策略已保存');}catch(e){msg(e.message,true);}}
+async function saveCrawlerSourceSettings(){try{const r=await api('SaveCrawlerSourceSettings',{source_overrides:document.getElementById('crawlerSourceOverrides').value});dataOf(r);msg(r.msg||'备用源已保存');await loadSpiderSettings();}catch(e){msg(e.message,true);}}
+async function syncCrawlerRanges(){const button=document.getElementById('crawlerUpdateButton');button.disabled=true;button.textContent='正在尝试官方源及备用源…';try{const r=await api('SyncCrawlerRanges',{});dataOf(r);msg(r.msg||'更新完成');await loadSpiderSettings();}catch(e){msg(e.message,true);}finally{button.disabled=false;button.textContent='立即更新官方蜘蛛 IP 名单';}}
+async function saveCrawlerUpdateSettings(){try{const r=await api('SaveCrawlerUpdateSettings',{enabled:document.getElementById('crawlerAutoUpdate').checked?'1':'0'});msg(r.msg||'设置已保存');await loadSpiderSettings();}catch(e){msg(e.message,true);}}
+function fillRows(id,rows,keys){const body=document.getElementById(id);body.replaceChildren();if(!rows||!rows.length){const tr=document.createElement('tr');const td=document.createElement('td');td.colSpan=keys.length;td.textContent='暂无数据';tr.append(td);body.append(tr);return;}rows.forEach(item=>{const tr=document.createElement('tr');keys.forEach(k=>makeCell(tr,item[k]));body.append(tr);});}
+async function loadSpiderStats(){try{const d=dataOf(await api('GetSpiderStats',{days:document.getElementById('spiderDays').value}));document.getElementById('spiderTotal').textContent=d.total||0;document.getElementById('spiderVerified').textContent=d.verified||0;document.getElementById('spiderDenied').textContent=d.denied||0;fillRows('spiderStatsRows',d.by_crawler||[],['name','kind','requests','verified','denied']);fillRows('spiderCountryRows',d.by_country||[],['country','requests']);fillRows('spiderSiteRows',d.by_site||[],['host','requests']);fillRows('spiderUrlRows',(d.top_urls||[]).map(x=>({host:x.host,path:x.path,requests:x.requests})),['host','path','requests']);}catch(e){msg(e.message,true);}}
+async function loadRobots(){try{const d=dataOf(await api('GetRobotsConfig'));document.getElementById('robotsPaths').value=(d.paths||[]).join('\n');document.getElementById('robotsAgents').value=(d.block_agents||[]).join('\n');}catch(e){msg(e.message,true);}}
+function robotsAgentValues(){return document.getElementById('robotsAgents').value.split(/[\n,;]+/).map(x=>x.trim()).filter(Boolean).join(',');}
+async function saveRobotsConfig(){try{const r=await api('SaveRobotsConfig',{robots_paths:document.getElementById('robotsPaths').value,robots_block_agents:robotsAgentValues()});dataOf(r);msg(r.msg||'robots 配置已保存');}catch(e){msg(e.message,true);}}
+async function previewRobots(){try{const d=dataOf(await api('PreviewRobots',{agents:robotsAgentValues()}));const p=document.getElementById('robotsPreview');p.textContent=d.robots_txt_block||'(空：不会添加插件管理规则)';p.classList.remove('hide');}catch(e){msg(e.message,true);}}
+async function applyRobots(){if(!confirm('将先备份原 robots.txt，再写入插件管理区块。此规则只对遵循 robots.txt 的爬虫生效。继续？'))return;try{const r=await api('ApplyRobots');const d=dataOf(r);msg((r.msg||'已应用')+'；备份目录：'+(d.backup_dir||''));}catch(e){msg(e.message,true);}}
+async function removeRobots(){if(!confirm('确认移除由 BT JS Challenge 管理的 robots.txt 区块？用户手工内容会保留。'))return;try{const r=await api('RemoveRobots');const d=dataOf(r);msg((r.msg||'已移除')+'；备份目录：'+(d.backup_dir||''));}catch(e){msg(e.message,true);}}
+async function loadAll(){try{const s=dataOf(await api('GetStatus'));renderGeoStatus(s);document.getElementById('siteCount').textContent=s.sites_total;document.getElementById('deployedCount').textContent=s.sites_deployed.length;document.getElementById('geoStatus').textContent=s.geo_db_ready?('已加载 '+(s.geo_records||0)+' 条'):'未加载';document.getElementById('moduleStatus').textContent=s.auth_request_module?'可用':'缺少';document.getElementById('modeBadge').textContent=s.enabled?'海外挑战已启用':'监控/未启用';document.getElementById('modeBadge').className='badge '+(s.enabled?'good':'warn');document.getElementById('protectionBtn').textContent=s.enabled?'关闭海外 JS 验证':'启用海外 JS 验证';document.getElementById('protectionBtn').className='btn '+(s.enabled?'danger':'');document.getElementById('protectionBtn').disabled=!s.enabled&&(s.mode!=='challenge'||!s.challenge_non_cn||!s.geo_db_ready||!s.auth_request_module||!s.nginx_in_memory);document.getElementById('serviceBadge').textContent=s.service_running?'验证服务运行中':'验证服务未运行';document.getElementById('serviceBadge').className='badge '+(s.service_running?'good':'bad');if(!s.geo_db_ready)document.getElementById('globalNotice').textContent='未加载国家网段数据库：只能监控，保存挑战模式会被拒绝。';else if(!s.auth_request_module)document.getElementById('globalNotice').textContent='当前 Nginx 未检测到 http_auth_request_module，不能部署站点挑战。';else document.getElementById('globalNotice').textContent='安装与默认配置不会自动修改站点 vhost 或 reload Nginx。';await loadConfig();await loadSites();await loadSpiderSettings();await loadRobots();await loadSpiderStats();}catch(e){msg(e.message,true);}}
+async function loadConfig(){const c=dataOf(await api('GetConfig'));document.getElementById('mode').value=c.mode||'monitor';document.getElementById('cookieTtl').value=c.cookie_ttl_seconds/3600;document.getElementById('difficulty').value=c.pow_difficulty||17;document.getElementById('challengeNonCn').checked=!!c.challenge_non_cn;document.getElementById('excludedCountries').value=(c.excluded_countries||['CN']).join(',');document.getElementById('unknownPolicy').value=c.unknown_country_policy||'monitor';document.getElementById('verificationMode').value=c.verification_mode==='slider'?'slider':'pow';}
+async function toggleProtection(){const enabled=document.getElementById('protectionBtn').textContent.indexOf('启用')===0;if(enabled&&!confirm('启用后，已部署且已加载配置的站点将对海外 HTML 页面执行 JS 挑战。确认继续？'))return;if(!enabled&&!confirm('确认立即关闭 JS 挑战并放行？'))return;try{const r=await api('SetProtection',{enabled:enabled?'1':'0'});dataOf(r);msg(r.msg||'保护状态已更新');await loadAll();}catch(e){msg(e.message,true);}}
+async function saveConfig(){try{const r=await api('SaveConfig',{mode:document.getElementById('mode').value,cookie_ttl_hours:document.getElementById('cookieTtl').value,pow_difficulty:document.getElementById('difficulty').value,challenge_non_cn:document.getElementById('challengeNonCn').checked?'1':'0',excluded_countries:document.getElementById('excludedCountries').value,unknown_country_policy:document.getElementById('unknownPolicy').value,verification_mode:document.getElementById('verificationMode').value});dataOf(r);msg(r.msg||'配置已保存');await loadAll();}catch(e){msg(e.message,true);}}
+async function loadSites(){try{const sites=dataOf(await api('GetSites'));const box=document.getElementById('sites');box.innerHTML='';if(!sites.length){box.textContent='未找到 Nginx vhost 配置';return;}sites.forEach(s=>{const row=document.createElement('label');row.className='site';const cb=document.createElement('input');cb.type='checkbox';cb.value=s.name;cb.className='siteCheck';const name=document.createElement('span');name.textContent=s.name;const size=document.createElement('small');size.textContent=Math.round(s.size/1024)+' KB';row.append(cb,name,size);box.append(row);});}catch(e){msg(e.message,true);}}
+function selectAll(v){document.querySelectorAll('.siteCheck').forEach(x=>x.checked=v);}
+function selected(){return Array.from(document.querySelectorAll('.siteCheck:checked')).map(x=>x.value);}
+async function applySites(){const sites=selected();if(!sites.length){msg('请先选择站点',true);return;}if(!confirm('确定部署到 '+sites.length+' 个站点？会备份 vhost 并执行 nginx -t。'))return;try{const r=await api('ApplySites',{sites:JSON.stringify(sites),reload:document.getElementById('reloadAfter').checked?'1':'0'});dataOf(r);msg(r.msg||'部署完成');await loadAll();}catch(e){msg(e.message,true);}}
+async function removeSites(){const sites=selected();if(!sites.length){msg('请先选择站点',true);return;}if(!confirm('确定移除所选站点的 BT JS Challenge 集成？操作会备份原配置并执行 nginx -t。'))return;try{const r=await api('RemoveSites',{sites:JSON.stringify(sites),reload:document.getElementById('reloadAfter').checked?'1':'0'});dataOf(r);msg(r.msg||'已移除');await loadAll();}catch(e){msg(e.message,true);}}
+async function reloadNginx(){if(!confirm('确认先执行 nginx -t，然后 reload Nginx？'))return;try{const r=await api('ReloadNginx',{confirm:'1'});dataOf(r);msg(r.msg||'reload 完成');}catch(e){msg(e.message,true);}}
+async function previewNginx(){try{const d=dataOf(await api('PreviewNginx'));const p=document.getElementById('preview');p.textContent=d.snippet+'\n\n模块可用：'+d.auth_request_module+'\nnginx -t：'+JSON.stringify(d.nginx_test);p.classList.remove('hide');}catch(e){msg(e.message,true);}}
+async function importGeo(){const data={blocks4:document.getElementById('blocks4').value.trim(),blocks6:document.getElementById('blocks6').value.trim(),locations:document.getElementById('locations').value.trim()};if(!data.blocks4||!data.blocks6||!data.locations){msg('请填写三个 CSV 文件名',true);return;}if(!confirm('确认用所选 GeoLite2 CSV 重建中国大陆 IP 网段库？'))return;try{const r=await api('ImportGeoLiteCSV',data);dataOf(r);msg(r.msg||'导入完成');await loadAll();}catch(e){msg(e.message,true);}}
+async function checkIp(){try{const r=await api('CheckIP',{ip:document.getElementById('testIp').value.trim()});const d=dataOf(r);document.getElementById('testResult').textContent=d.ip+' → '+(d.label||d.country);}catch(e){document.getElementById('testResult').textContent=e.message;}}
+async function loadLogs(){try{const rows=dataOf(await api('GetLogs',{limit:'100'}));const box=document.getElementById('logs');box.innerHTML='';if(!rows.length){box.textContent='暂无日志';return;}rows.reverse().forEach(x=>{const div=document.createElement('div');div.className='log';div.textContent=[x.time,x.ip,x.country,x.bot_kind+(x.bot?' / '+x.bot:''),x.decision,x.reason,x.path].join(' | ');box.append(div);});}catch(e){msg(e.message,true);}}
+async function serviceAction(operation){try{const r=await api('SetService',{operation});dataOf(r);msg(r.msg||'服务操作完成');await loadAll();}catch(e){msg(e.message,true);}}
+btjscScheduleHostResize();window.addEventListener('resize',btjscScheduleHostResize);showTab('overview');loadAll();loadLogs();
+</script>

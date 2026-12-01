@@ -1,0 +1,4 @@
+# Local country database is intentionally not bundled as a stale snapshot.
+# Import a locally downloaded DB-IP Lite Country CSV or GeoLite2 Country CSV files.
+# DB-IP Lite source: https://db-ip.com/db/lite.php (CC BY 4.0; attribution required)
+network,country_code
