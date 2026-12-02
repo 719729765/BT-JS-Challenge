@@ -3,6 +3,21 @@
 # 警告！宝塔面板的页面缓存插件堡塔网站加速等这类缓存插件会导致JS校验死循环！
 # 建议：安装堡垒网站加速插件 务必关闭每个网站的独立配置的中 空Cookie 关闭！
 
+# 关于访问日志清理问题：宝塔面板 - 计划任务 -shell脚本 - 新建清理 btjschallenge插件 访问日志
+
+root执行
+
+脚本内容
+
+#!/bin/bash
+LOG_FILE="/www/server/btjschallenge/logs/access.jsonl"
+if [ -f "$LOG_FILE" ]; then
+truncate -s 0 "$LOG_FILE"
+echo "[$(date '+%Y-%m-%d %H:%M:%S')] 已清空 $LOG_FILE"
+else
+echo "日志文件不存在"
+fi
+
 <img width="1733" height="813" alt="image" src="https://github.com/user-attachments/assets/cd72091e-2488-4890-85ba-5443d1504ea3" />
 
 
