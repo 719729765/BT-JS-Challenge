@@ -1,3 +1,7 @@
+# BT JS Challenge 0.2.5.1
+
+> 本包以 0.2.5 原始源码为基准，仅包含校验身份 Cookie 与缓存隔离的 bug 修复；其他功能沿用原版。
+
 # BT JS Challenge 0.2.6
 
 ## 0.2.5 地理 IP 识别重构

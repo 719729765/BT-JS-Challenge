@@ -50,7 +50,9 @@ def route_loaded(route):
         p = subprocess.run([binary, '-T'], stdout=subprocess.PIPE, stderr=subprocess.PIPE,
                            universal_newlines=True, timeout=20, check=False)
         text = (p.stdout or '') + '\n' + (p.stderr or '')
-        return ('auth_request /__%s/auth;' % route) in text and ('location = /__%s/verify' % route) in text
+        return (('auth_request /__%s/auth;' % route) in text
+                and ('location = /__%s/verify' % route) in text
+                and ('location = /__%s/challenge/init' % route) in text)
     except Exception:
         return False
 
@@ -193,6 +195,9 @@ def build_server_snippet(cfg):
         'location = %s/auth {' % pfx,
         '    internal;',
         '    auth_request off;',
+        '    proxy_cache off;',
+        '    proxy_cache_bypass 1;',
+        '    proxy_no_cache 1;',
         '    proxy_pass http://127.0.0.1:%d/authorize;' % port,
         '    proxy_pass_request_body off;',
         '    proxy_pass_request_headers off;',
@@ -221,6 +226,9 @@ def build_server_snippet(cfg):
         'location = %s/challenge {' % pfx,
         '    internal;',
         '    auth_request off;',
+        '    proxy_cache off;',
+        '    proxy_cache_bypass 1;',
+        '    proxy_no_cache 1;',
         '    proxy_pass http://127.0.0.1:%d/challenge;' % port,
         '    proxy_pass_request_headers off;',
         '    proxy_set_header X-BTJSC-Key "%s";' % secret,
@@ -236,8 +244,29 @@ def build_server_snippet(cfg):
         '    proxy_set_header X-BTJSC-Scheme $scheme;',
         '}',
         '',
+        'location = %s/challenge/init {' % pfx,
+        '    auth_request off;',
+        '    proxy_cache off;',
+        '    proxy_cache_bypass 1;',
+        '    proxy_no_cache 1;',
+        '    proxy_pass http://127.0.0.1:%d/challenge-init;' % port,
+        '    proxy_pass_request_headers off;',
+        '    proxy_set_header Content-Type $content_type;',
+        '    proxy_set_header Content-Length $content_length;',
+        '    proxy_set_header Origin $http_origin;',
+        '    proxy_set_header X-BTJSC-Key "%s";' % secret,
+        '    proxy_set_header X-BTJSC-Client-IP $remote_addr;',
+        '    proxy_set_header X-BTJSC-User-Agent $http_user_agent;',
+        '    proxy_set_header X-BTJSC-Host $host;',
+        '    proxy_set_header X-BTJSC-Cookie $http_cookie;',
+        '    proxy_set_header X-BTJSC-Scheme $scheme;',
+        '}',
+        '',
         'location = %s/escalate {' % pfx,
         '    auth_request off;',
+        '    proxy_cache off;',
+        '    proxy_cache_bypass 1;',
+        '    proxy_no_cache 1;',
         '    proxy_pass http://127.0.0.1:%d/escalate;' % port,
         '    proxy_pass_request_headers off;',
         '    proxy_set_header Content-Type $content_type;',
@@ -252,6 +281,9 @@ def build_server_snippet(cfg):
         '',
         'location = %s/slider {' % pfx,
         '    auth_request off;',
+        '    proxy_cache off;',
+        '    proxy_cache_bypass 1;',
+        '    proxy_no_cache 1;',
         '    proxy_pass http://127.0.0.1:%d/slider;' % port,
         '    proxy_pass_request_headers off;',
         '    proxy_set_header X-BTJSC-Key "%s";' % secret,
@@ -265,6 +297,9 @@ def build_server_snippet(cfg):
         '',
         'location = %s/verify {' % pfx,
         '    auth_request off;',
+        '    proxy_cache off;',
+        '    proxy_cache_bypass 1;',
+        '    proxy_no_cache 1;',
         '    proxy_pass http://127.0.0.1:%d/verify;' % port,
         '    proxy_pass_request_headers off;',
         '    proxy_set_header Host $host;',
@@ -275,6 +310,7 @@ def build_server_snippet(cfg):
         '    proxy_set_header X-BTJSC-Client-IP $remote_addr;',
         '    proxy_set_header X-BTJSC-User-Agent $http_user_agent;',
         '    proxy_set_header X-BTJSC-Host $host;',
+        '    proxy_set_header X-BTJSC-Cookie $http_cookie;',
         '    proxy_set_header X-BTJSC-Scheme $scheme;',
         '}',
         '# End BT JS Challenge block.'

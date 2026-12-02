@@ -90,5 +90,7 @@
   "crawler_last_error": "",
   "crawler_source_overrides": {},
   "verification_mode": "pow",
-  "geo_cn_only_migrated": false
+  "geo_cn_only_migrated": false,
+  "identity_cookie_name": "btjsc_id",
+  "identity_cookie_ttl_seconds": 604800
 }

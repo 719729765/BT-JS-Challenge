@@ -1,8 +1,8 @@
 {
   "title": "BT JS Challenge",
   "name": "btjschallenge",
-  "ps": "智能海外访问验证与反爬防护插件，中国大陆 IPv4/IPv6 网段离线识别；官方蜘蛛 IP 名单源选择、手动下载导入与自动更新；搜索蜘蛛 IP/适用爬虫 FCrDNS 双重验证；AI 爬虫策略、限速统计与 robots.txt 管理。",
-  "versions": "0.2.5",
+  "ps": "智能海外访问验证与反爬防护插件，中国大陆 IPv4/IPv6 网段离线识别；官方蜘蛛 IP 名单源选择、手动下载导入与自动更新；搜索蜘蛛 IP/适用爬虫 FCrDNS 双重验证；AI 爬虫策略、限速统计与 robots.txt 管理。【警告：若已经安装堡垒网站加速插件 务必关闭每个网站的独立配置的中 空Cookie 关闭！(防JS死循环校验)】",
+  "versions": "0.2.5.1",
   "weight": 31,
   "author": "北一开发",
   "home": "https://www.tudoucode.cn/",

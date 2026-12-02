@@ -3,7 +3,7 @@
   var data = window.BTJSC_DATA || {};
   var statusNode = document.getElementById('status');
   var progressNode = document.getElementById('progress');
-  var started = Date.now();
+  var started = 0;
 
   function rotr(x, n) { return (x >>> n) | (x << (32 - n)); }
   function sha256Hex(text) {
@@ -66,10 +66,16 @@
   function failMode(message) {
     fail(message || '当前选择的无感 JS 验证未能完成，请刷新页面重试。');
   }
-  function run() {
+  function run(challenge) {
+    data.token = challenge && challenge.token;
+    data.nonce = challenge && challenge.nonce;
+    data.difficulty = challenge && challenge.difficulty;
+    data.verify_url = challenge && challenge.verify_url;
+    data.original = window.location.pathname + window.location.search + window.location.hash;
     var counter = 0;
     var max = 20000000;
     var difficulty = Math.max(8, Math.min(22, Number(data.difficulty || 17)));
+    started = Date.now();
     if (!data.token || !data.nonce || !data.verify_url) {
       failMode('验证初始化失败，请刷新页面或联系网站管理员。');
       return;
@@ -109,6 +115,29 @@
     }
     batch();
   }
-  if (window.crypto && window.TextEncoder) run();
+  function initialize() {
+    if (!data.init_url) {
+      failMode('验证初始化地址缺失，请刷新页面重试。');
+      return;
+    }
+    // A unique query plus fetch cache:'no-store' prevents a page cache/CDN
+    // from replaying an old signed challenge or an old Set-Cookie response.
+    var initUrl = data.init_url + '?_btjsc=' + encodeURIComponent(
+      String(Date.now()) + '-' + String(Math.random()).slice(2)
+    );
+    fetch(initUrl, {
+      method: 'POST',
+      credentials: 'same-origin',
+      cache: 'no-store',
+      headers: {'Content-Type': 'application/json', 'Cache-Control': 'no-cache', 'Pragma': 'no-cache'},
+      body: '{}'
+    }).then(function (response) {
+      if (!response.ok) throw new Error('challenge init ' + response.status);
+      return response.json();
+    }).then(run).catch(function () {
+      failMode('获取新验证凭证失败，请刷新页面重试。');
+    });
+  }
+  if (window.crypto && window.TextEncoder) initialize();
   else failMode('当前浏览器不支持无感 JS 验证，请更换现代浏览器或联系网站管理员切换滑块模式。');
 })();

@@ -267,20 +267,37 @@ class Runtime(object):
         mode = str(self.cfg.get('verification_mode', 'pow')).strip().lower()
         return ('slider' if mode == 'slider' else 'pow'), 0
 
-    def cookie_valid(self, cookie_header, ip, ua):
-        name = self.cfg.get('cookie_name', 'btjsc_pass')
-        token = ''
+    @staticmethod
+    def cookie_value(cookie_header, name):
         for part in (cookie_header or '').split(';'):
             key, sep, value = part.strip().partition('=')
             if sep and key == name:
-                token = value
-                break
+                return value
+        return ''
+
+    def browser_identity(self, cookie_header, create=False):
+        """Read the dedicated browser cookie; never derive identity from IP or UA."""
+        name = self.cfg.get('identity_cookie_name', 'btjsc_id')
+        value = self.cookie_value(cookie_header, name)
+        allowed = 'abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789_-'
+        if 40 <= len(value) <= 64 and all(ch in allowed for ch in value):
+            return value, False
+        if create:
+            return secrets.token_urlsafe(32), True
+        return '', False
+
+    def cookie_valid(self, cookie_header, ip=None, ua=None):
+        identity, _created = self.browser_identity(cookie_header, create=False)
+        if not identity:
+            return False
+        name = self.cfg.get('cookie_name', 'btjsc_pass')
+        token = self.cookie_value(cookie_header, name)
         payload = verify_payload(token, self.cfg['secret'])
         if not payload or payload.get('typ') != 'pass':
             return False
         if int(payload.get('exp', 0)) < int(time.time()):
             return False
-        return (payload.get('ip') == stable_hash(ip) and payload.get('ua') == stable_hash(ua))
+        return payload.get('browser') == stable_hash(identity)
 
     def authorize(self, headers):
         self.reload_config()
@@ -395,11 +412,11 @@ class Runtime(object):
             return 'deny', reason + '_block'
         return 'challenge', reason + '_challenge'
 
-    def new_challenge(self, ip, ua, mode='pow'):
+    def new_challenge(self, browser_id, mode='pow'):
         now = int(time.time())
         payload = {
             'typ': 'challenge', 'jti': secrets.token_hex(16), 'nonce': secrets.token_hex(24),
-            'ip': stable_hash(ip), 'ua': stable_hash(ua),
+            'browser': stable_hash(browser_id),
             'iat': now, 'exp': now + int(self.cfg.get('challenge_ttl_seconds', 180)),
             'difficulty': max(8, min(22, int(self.cfg.get('pow_difficulty', 17)))),
             'mode': 'slider' if mode == 'slider' else 'pow'
@@ -408,7 +425,7 @@ class Runtime(object):
             payload['target'] = secrets.randbelow(175) + 78
         return sign_payload(payload, self.cfg['secret']), payload
 
-    def verify_challenge(self, token, counter, ip, ua):
+    def verify_challenge(self, token, counter, browser_id):
         payload = verify_payload(token, self.cfg['secret'])
         now = int(time.time())
         if not payload or payload.get('typ') != 'challenge':
@@ -417,8 +434,8 @@ class Runtime(object):
             return False, 'wrong_challenge_mode'
         if int(payload.get('exp', 0)) < now or int(payload.get('iat', now + 1)) > now + 30:
             return False, 'challenge_expired'
-        if payload.get('ip') != stable_hash(ip) or payload.get('ua') != stable_hash(ua):
-            return False, 'client_binding_mismatch'
+        if not browser_id or payload.get('browser') != stable_hash(browser_id):
+            return False, 'browser_cookie_mismatch'
         nonce = payload.get('nonce', '')
         if not isinstance(nonce, str) or len(nonce) < 32:
             return False, 'invalid_nonce'
@@ -429,7 +446,7 @@ class Runtime(object):
         pass_payload = {
             'typ': 'pass', 'iat': now,
             'exp': now + int(self.cfg.get('cookie_ttl_seconds', 43200)),
-            'ip': stable_hash(ip), 'ua': stable_hash(ua)
+            'browser': stable_hash(browser_id)
         }
         return True, sign_payload(pass_payload, self.cfg['secret'])
 
@@ -484,7 +501,7 @@ class Runtime(object):
             return '/'
         return original
 
-    def verify_slider(self, token, distance, trace, duration, ip, ua):
+    def verify_slider(self, token, distance, trace, duration, browser_id):
         """Validate a short-lived, one-use slider interaction transcript."""
         payload = verify_payload(token, self.cfg['secret'])
         now = int(time.time())
@@ -492,8 +509,8 @@ class Runtime(object):
             return False, 'invalid_slider_challenge'
         if int(payload.get('exp', 0)) < now or int(payload.get('iat', now + 1)) > now + 30:
             return False, 'challenge_expired'
-        if payload.get('ip') != stable_hash(ip) or payload.get('ua') != stable_hash(ua):
-            return False, 'client_binding_mismatch'
+        if not browser_id or payload.get('browser') != stable_hash(browser_id):
+            return False, 'browser_cookie_mismatch'
         try:
             distance = float(distance)
             duration = int(duration)
@@ -543,7 +560,7 @@ class Runtime(object):
         pass_payload = {
             'typ': 'pass', 'iat': now,
             'exp': now + int(self.cfg.get('cookie_ttl_seconds', 43200)),
-            'ip': stable_hash(ip), 'ua': stable_hash(ua)
+            'browser': stable_hash(browser_id)
         }
         return True, sign_payload(pass_payload, self.cfg['secret'])
 
@@ -588,6 +605,9 @@ class Handler(http.server.BaseHTTPRequestHandler):
         self.send_header('Content-Type', content_type)
         self.send_header('Content-Length', str(len(body)))
         self.send_header('Cache-Control', 'no-store, no-cache, must-revalidate, max-age=0')
+        self.send_header('Pragma', 'no-cache')
+        self.send_header('Expires', '0')
+        self.send_header('X-Accel-Expires', '0')
         self.send_header('X-Content-Type-Options', 'nosniff')
         self.send_header('Referrer-Policy', 'no-referrer')
         if headers:
@@ -660,29 +680,26 @@ class Handler(http.server.BaseHTTPRequestHandler):
                 return
             original = self._safe_original(original)
             mode, risk = runtime.select_verification_mode(ua, method, accept, fetch_mode, fetch_dest)
-            token, challenge = runtime.new_challenge(ip, ua, mode=mode)
             runtime.log(ip, host, original, ua, runtime.ip_country(ip), {'name': '', 'kind': 'normal', 'verified': False},
-                        'challenge', 'selected_mode_%s' % challenge.get('mode', 'pow'))
-            if challenge.get('mode') == 'slider':
-                self._serve_slider(token, challenge, original, host, scheme)
+                        'challenge', 'selected_mode_%s' % mode)
+            # The HTML shell contains no signed challenge. A fresh challenge is
+            # fetched through /challenge/init with an explicit no-cache request.
+            if mode == 'slider':
+                self._serve_slider(original, host, scheme)
             else:
-                self._serve_challenge(token, challenge, original, host, scheme)
+                self._serve_challenge(original, host, scheme)
             return
         if path == '/slider':
             if not self._authorized_local_proxy():
                 self._send(403, b'forbidden')
                 return
-            ip, ua, host, current_uri, method, accept, fetch_mode, fetch_dest, scheme = runtime.client_context(self.headers)
-            original = runtime.consume_escalation_ticket(self.headers.get('X-BTJSC-Cookie', ''), ip, ua)
-            if original is None:
-                self._send(403, b'slider handoff expired or invalid')
-                return
-            token, challenge = runtime.new_challenge(ip, ua, mode='slider')
-            self._serve_slider(token, challenge, original, host, scheme, clear_handoff=True)
+            # Kept as a compatibility endpoint for old internal links. The
+            # 0.2.5 flow selects slider directly and does not use escalation.
+            self._send(404, b'slider handoff is disabled')
             return
         self._send(404, b'not found')
 
-    def _serve_challenge(self, token, challenge, original, host, scheme):
+    def _serve_challenge(self, original, host, scheme):
         script_path = os.path.join(BASE, 'static', 'challenge.js')
         try:
             with open(script_path, 'r', encoding='utf-8') as fh:
@@ -693,10 +710,8 @@ class Handler(http.server.BaseHTTPRequestHandler):
         csp_nonce = secrets.token_urlsafe(18)
         runtime = self.server.runtime
         route = runtime.cfg.get('route_id', 'btjsc')
-        data = json.dumps({'token': token, 'nonce': challenge['nonce'], 'difficulty': challenge['difficulty'],
-                           'original': original, 'verify_url': '/__%s/verify' % route,
-                           'escalate_url': '/__%s/escalate' % route,
-                           'slider_url': '/__%s/slider' % route}, ensure_ascii=True).replace('<', '\\u003c').replace('>', '\\u003e').replace('&', '\\u0026')
+        data = json.dumps({'init_url': '/__%s/challenge/init' % route,
+                           'original': original}, ensure_ascii=True).replace('<', '\\u003c').replace('>', '\\u003e').replace('&', '\\u0026')
         html = ("<!doctype html><html lang=\"zh-CN\"><head><meta charset=\"utf-8\"><meta name=\"viewport\" content=\"width=device-width,initial-scale=1\"><title>正在验证浏览器</title><meta name=\"robots\" content=\"noindex,nofollow\">"
                 "<style nonce=\"%s\">body{margin:0;background:#f4f6f9;color:#1f2937;font:15px/1.7 -apple-system,BlinkMacSystemFont,Segoe UI,sans-serif;display:grid;min-height:100vh;place-items:center}.card{width:min(92vw,460px);box-sizing:border-box;background:#fff;border:1px solid #e5e7eb;border-radius:16px;padding:30px;box-shadow:0 12px 40px #1111}.shield{font-size:32px}.muted{color:#6b7280}.bar{height:7px;background:#e5e7eb;border-radius:9px;overflow:hidden;margin:18px 0}.bar span{display:block;height:100%%;width:0;background:#2563eb;transition:width .15s}.small{font-size:12px;color:#6b7280}</style></head><body><main class=\"card\"><div class=\"shield\">🛡️</div><h2>正在检查浏览器</h2><p class=\"muted\">此网站正在执行自动安全验证。验证成功后将自动继续访问。</p><div class=\"bar\"><span id=\"progress\"></span></div><p id=\"status\">初始化 JavaScript 验证……</p><p class=\"small\">请保持页面打开，不需要输入密码或下载软件。</p></main>"
                 "<script nonce=\"%s\">window.BTJSC_DATA=%s;</script><script nonce=\"%s\">%s</script></body></html>" %
@@ -707,7 +722,7 @@ class Handler(http.server.BaseHTTPRequestHandler):
         }
         self._send(200, html.encode('utf-8'), 'text/html; charset=utf-8', headers)
 
-    def _serve_slider(self, token, challenge, original, host, scheme, clear_handoff=False):
+    def _serve_slider(self, original, host, scheme):
         script_path = os.path.join(BASE, 'static', 'slider.js')
         try:
             with open(script_path, 'r', encoding='utf-8') as fh:
@@ -719,8 +734,8 @@ class Handler(http.server.BaseHTTPRequestHandler):
         runtime = self.server.runtime
         route = runtime.cfg.get('route_id', 'btjsc')
         data = json.dumps({
-            'token': token, 'target': int(challenge.get('target', 160)),
-            'original': original, 'verify_url': '/__%s/verify' % route
+            'init_url': '/__%s/challenge/init' % route,
+            'original': original
         }, ensure_ascii=True).replace('<', '\\u003c').replace('>', '\\u003e').replace('&', '\\u0026')
         html = ("<!doctype html><html lang=\"zh-CN\"><head><meta charset=\"utf-8\"><meta name=\"viewport\" content=\"width=device-width,initial-scale=1\"><title>请完成安全验证</title><meta name=\"robots\" content=\"noindex,nofollow\">"
                 "<style nonce=\"%s\">*{box-sizing:border-box}body{margin:0;background:#f4f6f9;color:#1f2937;font:15px/1.7 -apple-system,BlinkMacSystemFont,Segoe UI,sans-serif;display:grid;min-height:100vh;place-items:center}.card{width:min(92vw,470px);background:#fff;border:1px solid #e5e7eb;border-radius:16px;padding:28px;box-shadow:0 12px 40px #1111}.shield{font-size:30px}.muted{color:#667085}.track{height:48px;position:relative;margin:26px 0 16px;background:#edf1f6;border:1px solid #d5dce6;border-radius:8px;touch-action:none;user-select:none}.target{position:absolute;top:0;bottom:0;width:44px;border:2px dashed #2563eb;background:#dbeafe;border-radius:6px}.thumb{position:absolute;top:-1px;left:0;width:46px;height:48px;border-radius:8px;background:#2563eb;color:white;display:grid;place-items:center;cursor:grab;touch-action:none;box-shadow:0 2px 7px #174ea655}.thumb:active{cursor:grabbing}.status{min-height:28px}.small{font-size:12px;color:#667085}</style></head><body><main class=\"card\"><div class=\"shield\">🛡️</div><h2>完成滑块验证</h2><p class=\"muted\">为确认当前浏览器操作正常，请将滑块拖动到右侧标记位置。</p><div class=\"track\" id=\"track\"><div class=\"target\" id=\"target\"></div><button class=\"thumb\" id=\"thumb\" type=\"button\" aria-label=\"拖动滑块\">➜</button></div><p class=\"status\" id=\"status\">按住滑块并拖动</p><p class=\"small\">本站不会要求输入密码、下载软件或提供支付信息。</p></main>"
@@ -730,16 +745,12 @@ class Handler(http.server.BaseHTTPRequestHandler):
             'Content-Security-Policy': "default-src 'none'; script-src 'nonce-%s'; style-src 'nonce-%s'; connect-src 'self'; base-uri 'none'; frame-ancestors 'none'; form-action 'self'" % (csp_nonce, csp_nonce),
             'X-Frame-Options': 'DENY'
         }
-        if clear_handoff:
-            name = runtime.cfg.get('escalate_cookie_name', 'btjsc_escalate')
-            cookie = '%s=; Path=/__%s/; Max-Age=0; HttpOnly; SameSite=Strict%s' % (name, route, '; Secure' if scheme == 'https' else '')
-            headers['Set-Cookie'] = cookie
         self._send(200, html.encode('utf-8'), 'text/html; charset=utf-8', headers)
 
     def do_POST(self):
         runtime = self.server.runtime
         path = urllib.parse.urlsplit(self.path).path
-        if path not in ('/verify', '/escalate'):
+        if path not in ('/verify', '/escalate', '/challenge-init'):
             self._send(404, b'not found')
             return
         if not self._authorized_local_proxy():
@@ -752,6 +763,44 @@ class Handler(http.server.BaseHTTPRequestHandler):
             client_ip = str(ipaddress.ip_address(self.headers.get('X-BTJSC-Client-IP', '').strip()))
         except Exception:
             self._send(400, b'bad client ip')
+            return
+        ip, ua, host, request_path, method, accept, fetch_mode, fetch_dest, scheme = runtime.client_context(self.headers)
+        if path == '/challenge-init':
+            init_body = self._read_body()
+            if init_body is None:
+                self._send(413, b'body too large')
+                return
+            if init_body.strip() not in (b'', b'{}'):
+                self._send(400, b'invalid challenge initialization request')
+                return
+            if not runtime.consume_rate_limit('challenge_init', client_ip,
+                                               runtime.cfg.get('challenge_rate_max', 120),
+                                               runtime.cfg.get('challenge_rate_window', 300)):
+                self._send(429, b'too many challenge initializations')
+                return
+            browser_id, created = runtime.browser_identity(self.headers.get('X-BTJSC-Cookie', ''), create=True)
+            mode, _risk = runtime.select_verification_mode(ua, method, accept, fetch_mode, fetch_dest)
+            token, challenge = runtime.new_challenge(browser_id, mode=mode)
+            route = runtime.cfg.get('route_id', 'btjsc')
+            response = {
+                'token': token,
+                'mode': challenge.get('mode', 'pow'),
+                'verify_url': '/__%s/verify' % route
+            }
+            if challenge.get('mode') == 'slider':
+                response['target'] = int(challenge.get('target', 160))
+                response['tolerance'] = max(2, min(12, int(runtime.cfg.get('slider_tolerance_px', 5))))
+            else:
+                response.update({'nonce': challenge['nonce'], 'difficulty': challenge['difficulty']})
+            headers = {}
+            if created:
+                cookie_name = runtime.cfg.get('identity_cookie_name', 'btjsc_id')
+                identity_ttl = max(3600, min(2592000, int(runtime.cfg.get('identity_cookie_ttl_seconds', 604800))))
+                secure = '; Secure' if scheme == 'https' else ''
+                headers['Set-Cookie'] = '%s=%s; Path=/; Max-Age=%d; HttpOnly; SameSite=Lax%s' % (
+                    cookie_name, browser_id, identity_ttl, secure)
+            self._send(200, json.dumps(response).encode('utf-8'),
+                       'application/json; charset=utf-8', headers)
             return
         if not runtime.consume_rate_limit('verify', client_ip,
                                            runtime.cfg.get('verify_rate_max', 240),
@@ -769,18 +818,22 @@ class Handler(http.server.BaseHTTPRequestHandler):
         except Exception:
             self._send(400, b'invalid json')
             return
-        ip, ua, host, request_path, method, accept, fetch_mode, fetch_dest, scheme = runtime.client_context(self.headers)
+        browser_id, _created = runtime.browser_identity(self.headers.get('X-BTJSC-Cookie', ''), create=False)
+        if not browser_id:
+            self._send(403, json.dumps({'ok': False, 'error': 'browser_cookie_missing'}).encode('utf-8'),
+                       'application/json; charset=utf-8')
+            return
         if path == '/escalate':
             self._send(404, b'escalation disabled: verification modes are exclusive')
             return
 
         token = data.get('token', '')
         if 'counter' in data:
-            ok, result = runtime.verify_challenge(token, data.get('counter'), ip, ua)
+            ok, result = runtime.verify_challenge(token, data.get('counter'), browser_id)
             log_reason = 'proof_of_work'
         else:
             ok, result = runtime.verify_slider(token, data.get('distance'), data.get('trace'),
-                                               data.get('duration'), ip, ua)
+                                               data.get('duration'), browser_id)
             log_reason = 'slider_interaction'
         if not ok:
             self._send(403, json.dumps({'ok': False, 'error': result}).encode('utf-8'),

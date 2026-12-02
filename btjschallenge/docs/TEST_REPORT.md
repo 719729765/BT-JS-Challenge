@@ -1,3 +1,20 @@
+# 0.2.5.1 校验身份与缓存隔离回归
+
+本次以 0.2.5 原始源码为基准，仅修改验证身份、挑战初始化、Nginx 缓存控制及原滑块的终点/窄屏坐标问题。
+
+- Python 编译检查：通过（daemon.py、btjschallenge_main.py、lib/security.py、lib/nginx.py）。
+- JavaScript 语法检查：通过（static/challenge.js、static/slider.js）。
+- 本地 HTTP 服务集成：通过。挑战 HTML 不包含签名 token；挑战初始化通过 POST 返回新 token 和 HttpOnly `btjsc_id`；POST 请求、随机查询参数、Nginx 缓存关闭和响应 no-store 指令共同防止缓存复用。
+- IP/UA 变化测试：通过。挑战获取与提交之间更换客户端 IP、UA 后，持有相同浏览器 Cookie 仍可完成 PoW；通行 Cookie 在 IP/UA 变化后仍有效。
+- Cookie 绑定测试：通过。缺失或替换浏览器身份 Cookie 会拒绝验证；一次性挑战重放仍会被拒绝。
+- 滑块服务端测试：通过。使用标准化轨迹坐标后，模拟窄屏比例位置仍可正确验证；指针抬起终点加入轨迹。
+- Nginx 配置检查：通过（`nginx -t`）；验证初始化与验证位置具有 `proxy_cache off`、`proxy_cache_bypass 1`、`proxy_no_cache 1`，并且 `/verify` 转发浏览器 Cookie。
+- Nginx → Python 实际 HTTP 链路：通过。经本地 Nginx 请求初始化接口，Set-Cookie 和 Cache-Control 正常到达浏览器；随后经 Nginx 提交 PoW，服务端签发通行 Cookie。
+
+说明：这些是本地自动化测试，不等于在目标宝塔服务器、商业网站加速 5.0、CDN 和真实访客浏览器上的最终实测。升级后需要对原站点重新部署一次插件 Nginx 规则，使新增的 `/challenge/init` 位置生效。
+
+---
+
 # BT JS Challenge 0.2.6 — 离线测试记录
 
 测试日期：2026-11-30

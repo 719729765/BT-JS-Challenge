@@ -1,3 +1,12 @@
+# BT JS Challenge 0.2.5.1（仅校验身份与缓存问题修复）
+
+- 以 0.2.5 原始源码为基准，仅修复验证身份绑定和挑战响应被缓存导致的过期/重复校验问题。
+- 新增专用 HttpOnly 浏览器身份 Cookie（`btjsc_id`）；挑战凭证和通行凭证仅绑定该 Cookie，不再硬性绑定 IP 与 User-Agent。
+- 挑战 HTML 改为不包含签名挑战令牌的静态外壳；每次由浏览器通过带随机查询参数的 POST 请求动态挑战初始化接口，并设置 `fetch(cache: no-store)`。
+- 对 `/challenge/init`、`/verify` 及插件内部验证代理位置明确关闭 Nginx proxy cache，并返回 `Cache-Control: no-store`、`Pragma: no-cache`、`Expires: 0`、`X-Accel-Expires: 0`。
+- 修复 Nginx `/verify` 位置未向 Python 服务转发浏览器 Cookie 的问题。
+- 保留 IP 维度的频率限制、签名挑战、有效期、一次性使用、防重放、GeoIP、蜘蛛池、区域策略和原有管理界面；不引入后续版本的成语验证或缓存刷新功能。
+
 ## 0.2.6（官方蜘蛛 IP 来源与手动导入）
 
 - 蜘蛛管理页新增官方 IP 来源下拉选择，选择后显示官方链接，并可直接打开或复制官方地址。
