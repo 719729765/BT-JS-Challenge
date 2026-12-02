@@ -9,14 +9,18 @@ root执行
 
 脚本内容
 
+```bash
 #!/bin/bash
+
 LOG_FILE="/www/server/btjschallenge/logs/access.jsonl"
+
 if [ -f "$LOG_FILE" ]; then
-truncate -s 0 "$LOG_FILE"
-echo "[$(date '+%Y-%m-%d %H:%M:%S')] 已清空 $LOG_FILE"
+    truncate -s 0 "$LOG_FILE"
+    echo "[$(date '+%Y-%m-%d %H:%M:%S')] 已清空 $LOG_FILE"
 else
-echo "日志文件不存在"
+    echo "日志文件不存在"
 fi
+```
 
 <img width="1733" height="813" alt="image" src="https://github.com/user-attachments/assets/cd72091e-2488-4890-85ba-5443d1504ea3" />
 
