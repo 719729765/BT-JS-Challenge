@@ -1,6 +1,7 @@
 # BT JS Challenge 智能海外访问验证与反爬防护插件
 
-# 警告！宝塔面板的页面缓存插件堡塔网站加速等这类缓存插件会导致JS校验死循环，故不可同时安装！！！
+# 警告！宝塔面板的页面缓存插件堡塔网站加速等这类缓存插件会导致JS校验死循环！
+# 建议：安装堡垒网站加速插件 务必关闭每个网站的独立配置的中 空Cookie 关闭！
 
 <img width="1733" height="813" alt="image" src="https://github.com/user-attachments/assets/cd72091e-2488-4890-85ba-5443d1504ea3" />
 
