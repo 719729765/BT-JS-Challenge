@@ -1,7 +1,15 @@
 # BT JS Challenge 智能海外访问验证与反爬防护插件
 
-# 警告！宝塔面板的页面缓存插件堡塔网站加速等这类缓存插件会导致JS校验死循环！
-# 建议：安装堡垒网站加速插件 务必关闭每个网站的独立配置的中 空Cookie 关闭！且添加宝塔网站加速的“不缓存地址”：/__你的route_id/
+警告！宝塔面板的页面缓存插件堡塔网站加速等这类缓存插件会导致JS校验死循环！
+建议：安装堡垒网站加速插件 务必关闭每个网站的独立配置的中 空Cookie 关闭！
+且添加宝塔网站加速的“不缓存地址”：/__你的route_id/
+宝塔网站加速插件 「网站加速 -网站 → 不缓存地址」：/__你的route_id/
+/__你的route_id/一般在/www/server/panel/vhost/nginx内的具体你的网站.conf内的最后面查看比如这类的
+    # BEGIN BTJSC-btjsc_b123456
+    include /www/server/btjschallenge/nginx/server-btjsc_b123456.conf;
+    # END BTJSC-btjsc_b123456
+
+    那么/__你的route_id/就是/__btjsc_b123456/
 
 # 关于访问日志清理问题：宝塔面板 - 计划任务 -shell脚本 - 新建清理 btjschallenge插件 访问日志
 
